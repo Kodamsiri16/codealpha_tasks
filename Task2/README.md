@@ -1,106 +1,85 @@
-\# 🚀 SkillLoop – Student Community Platform
+🎓 SKILLLOOP – STUDENT COMMUNITY PLATFORM
 
+Learn Together. Grow Together.
 
+SkillLoop is a student community platform developed using Django. It provides a common space for students to connect, share knowledge, communicate and build meaningful relationships.
 
-\### Learn Together. Grow Together.
+🌐 LIVE WEBSITE
+https://skillloop-1v1n.onrender.com
 
+━━━━━━━━━━━━━━━━━━━━
 
+✨ FEATURES
 
-SkillLoop is a Django-based student community platform designed to help students connect, share knowledge, collaborate, and build meaningful connections.
+🔐 User Authentication
+Students can register, log in and manage their accounts.
 
+👤 Student Profiles
+Create and update personal profiles with profile information and photos.
 
+📝 Posts
+Share ideas, thoughts, updates and knowledge with other students.
 
-\## ✨ Key Features
+❤️ Likes and Comments
+Interact with posts by liking and commenting.
 
+🤝 Follow and Network
+Connect with other students and build a network.
 
+💬 Chat and Messaging
+Communicate with other students through messages.
 
-\- 🔐 \*\*User Authentication\*\* – Student registration, login, and logout.
+🔔 Notifications
+Receive updates about community activities.
 
-\- 👤 \*\*Student Profiles\*\* – Create and manage personal profiles.
+📌 Saved Posts
+Save interesting posts and view them later.
 
-\- 📝 \*\*Posts\*\* – Share ideas, updates, and knowledge with the community.
+🔍 Explore
+Discover community posts and other student profiles.
 
-\- ❤️ \*\*Likes \& Comments\*\* – Interact with posts and share feedback.
+🛡️ Privacy and Safety
+Block users and report inappropriate posts.
 
-\- 🤝 \*\*Follow \& Network\*\* – Connect with other students.
+━━━━━━━━━━━━━━━━━━━━
 
-\- 💬 \*\*Real-Time Chat\*\* – Communicate with other users.
+🧭 HOW SKILLLOOP WORKS
 
-\- 🔔 \*\*Notifications\*\* – Stay updated on community activities.
+1. Register or log in to access the platform.
+2. Visit the home dashboard to view community posts.
+3. Explore student profiles and connect with others.
+4. Create posts and share your thoughts.
+5. Like and comment on posts to interact with the community.
+6. Send messages to communicate with other students.
+7. Check notifications and view your saved posts.
 
-\- 📌 \*\*Saved Posts\*\* – Save posts for later.
+━━━━━━━━━━━━━━━━━━━━
 
-\- 🔍 \*\*Explore\*\* – Discover posts and connect with students.
+🛠️ TECHNOLOGIES USED
 
-\- 🛡️ \*\*Privacy \& Safety\*\* – Block users and report posts.
+Python – Backend Programming
+Django – Web Framework
+HTML – Website Structure
+CSS – Website Design
+JavaScript – Interactive Features
+PostgreSQL – Database
+Cloudinary – Media Storage
+Render – Website Deployment
 
-\## 🧭 How SkillLoop Works
+━━━━━━━━━━━━━━━━━━━━
 
+🔗 PROJECT LINKS
 
+Live Website: https://skillloop-1v1n.onrender.com
+GitHub Repository: https://skillloop-1v1n.onrender.com
 
-1.Register / Login:\*\* Students create an account or log in to access the platform.
+━━━━━━━━━━━━━━━━━━━━
 
-2.Home Dashboard:\*\* After login, students can view community posts and updates.
+🎓 INTERNSHIP
+Developed as Task 2 of the CodeAlpha Internship Program.
 
-3.Explore \& Connect:\*\* Discover other students, visit profiles, and follow them.
+🎓 SkillLoop – Learn Together. Grow Together.
 
-4.Share \& Interact:\*\* Create posts, like content, and comment on posts.
+Developed as Task 2 of the CodeAlpha Internship Program.
 
-5.Chat \& Communicate:\*\* Send messages and connect with other students.
-
-6.Stay Updated:\*\* View notifications and access saved posts whenever needed.
-
-
-
-\## 🛠️ Technology Stack
-
-
-
-| Technology | Purpose |
-
-|---|---|
-
-| Python | Backend programming |
-
-| Django | Web framework |
-
-| HTML \& CSS | Frontend design |
-
-| JavaScript | Interactive functionality |
-
-| PostgreSQL | Database |
-
-| Cloudinary | Media storage |
-
-| Render | Deployment |
-
-
-
-\## 🌐 Project Links
-
-
-
-\- \*\*Live Website:\*\* \[SkillLoop](https://skillloop-1v1n.onrender.com)
-
-\- \*\*GitHub Repository:\*\* \[Kodamsiri16/SkillLoop](https://github.com/Kodamsiri16/SkillLoop)
-
-
-
-\---
-
-
-
-\## 🎓 Internship
-
-
-
-Developed as \*\*Task 2\*\* of the CodeAlpha Internship Program.
-
-
-
-\---
-
-
-
-\*SkillLoop – Learn Together. Grow Together.\*
-
+🎓 SkillLoop – Learn Together. Grow Together.
