@@ -1,0 +1,219 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile | SkillLoop</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+
+    <style>
+        .profile-content {
+            width: 100%;
+            max-width: 520px;
+            margin: 25px auto;
+        }
+
+        .profile-card {
+            background: #ffffff;
+            border: 1px solid #e1e9e9;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .profile-details {
+            padding: 25px 30px;
+        }
+
+        .profile-details h2 {
+            font-size: 21px;
+            color: #243247;
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .profile-section {
+            margin: 0 0 17px;
+            padding: 0;
+            border: none;
+        }
+
+        .profile-section label {
+            display: block;
+            color: #303b46;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 7px;
+        }
+
+        .profile-section input,
+        .profile-section textarea {
+            display: block;
+            width: 100%;
+            box-sizing: border-box;
+            padding: 11px 12px;
+            border: 1px solid #dce5e5;
+            border-radius: 8px;
+            background: #f8fafa;
+            color: #303b46;
+            font-family: inherit;
+            font-size: 13px;
+            outline: none;
+        }
+
+        .profile-section input:focus,
+        .profile-section textarea:focus {
+            border-color: #4f7c78;
+            background: #ffffff;
+        }
+
+        .profile-section textarea {
+            resize: vertical;
+            min-height: 85px;
+        }
+
+        .profile-details .save-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #4f7c78;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        .profile-details .save-button:hover {
+            background: #243247;
+        }
+
+        .profile-details .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 12px;
+            text-decoration: none;
+            color: #4f7c78;
+        }
+
+        .logout-form {
+            margin: 12px 0 0;
+            width: 100%;
+        }
+
+        .logout-button {
+            width: 100%;
+            border: none;
+            background: transparent;
+            color: inherit;
+            cursor: pointer;
+            text-align: left;
+            font: inherit;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <h2 class="logo">SkillLoop.</h2>
+
+        <nav>
+            <a href="{% url 'home' %}" class="nav-link">⌂ &nbsp; Home</a>
+            <a href="{% url 'explore' %}" class="nav-link">⌕ &nbsp; Explore</a>
+            <a href="{% url 'network' %}" class="nav-link">♧ &nbsp; My Network</a>
+            <a href="{% url 'messages' %}" class="nav-link">✉ &nbsp; Messages</a>
+            <a href="{% url 'profile' %}" class="nav-link active">◎ &nbsp; My Profile</a>
+        </nav>
+
+        <form method="POST" action="{% url 'logout' %}" class="logout-form">
+            {% csrf_token %}
+            <button type="submit" class="logout-button nav-link">
+                ↪ Logout
+            </button>
+        </form>
+
+        <div class="sidebar-bottom">
+            <p>Learn Together.</p>
+            <p>Grow Together. ✨</p>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="welcome-header">
+            <div>
+                <h1>Edit Profile</h1>
+                <p>Tell the SkillLoop community more about yourself.</p>
+            </div>
+        </header>
+
+        <div class="profile-content">
+
+            <section class="profile-card">
+                <div class="profile-details">
+
+                    <h2>Personal Details</h2>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {% csrf_token %}
+
+                        <div class="profile-section">
+                            <label>About Me</label>
+                            {{ form.bio }}
+                        </div>
+
+                        <div class="profile-section">
+                            <label>Email Address</label>
+                            {{ form.email }}
+                        </div>
+
+                        <div class="profile-section">
+                            <label>Profile Photo</label>
+                            {{ form.profile_photo }}
+                        </div>
+
+                        <div class="profile-section">
+                            <label>College</label>
+                            {{ form.college }}
+                        </div>
+
+                        <div class="profile-section">
+                            <label>Department</label>
+                            {{ form.department }}
+                        </div>
+
+                        <div class="profile-section">
+                            <label>Skills</label>
+                            {{ form.skills }}
+                        </div>
+
+                        <div class="profile-section">
+                            <label>Interests</label>
+                            {{ form.interests }}
+                        </div>
+
+                        <button type="submit" class="save-button">
+                            Save Changes
+                        </button>
+
+                        <a href="{% url 'profile' %}" class="back-link">
+                            Cancel
+                        </a>
+
+                    </form>
+
+                </div>
+            </section>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

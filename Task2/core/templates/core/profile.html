@@ -1,0 +1,132 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My Profile | SkillLoop</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=8">
+
+    <style>
+        .logout-form {
+            margin: 0;
+            width: 100%;
+        }
+
+        .logout-form button {
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            font: inherit;
+            background: transparent;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <h2 class="logo">SkillLoop</h2>
+        <p class="tagline">Learn Together. Grow Together.</p>
+
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'explore' %}">Explore</a>
+            <a href="{% url 'network' %}">My Network</a>
+            <a href="{% url 'messages' %}">Messages</a>
+            <a href="{% url 'profile' %}" class="active">My Profile</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <form method="POST"
+                  action="{% url 'logout' %}"
+                  class="logout-form">
+
+                {% csrf_token %}
+
+                <button type="submit" class="logout-link">
+                    ↪ Logout
+                </button>
+
+            </form>
+
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <h2>My Profile</h2>
+        </div>
+
+        <section class="welcome-section">
+            <h1>Your Profile</h1>
+            <p>Show other students who you are and what you can do.</p>
+        </section>
+
+        <section class="feed-section">
+
+            <div class="create-post-card">
+
+                <div class="student-profile-header">
+
+                    {% if profile.profile_photo %}
+                        <img
+                            src="{{ profile.profile_photo.url }}"
+                            alt="Profile photo"
+                            class="student-avatar"
+                        >
+                    {% else %}
+                        <div class="avatar-placeholder">
+                            {{ request.user.username|first|upper }}
+                        </div>
+                    {% endif %}
+
+                    <h2>{{ request.user.username }}</h2>
+                    <p>{{ request.user.email|default:"No email added" }}</p>
+
+                </div>
+
+                <div class="student-profile-details">
+
+                    <h3>About</h3>
+                    <p>{{ profile.bio|default:"No bio added yet." }}</p>
+
+                    <h3>College</h3>
+                    <p>{{ profile.college|default:"Not added yet." }}</p>
+
+                    <h3>Department</h3>
+                    <p>{{ profile.department|default:"Not added yet." }}</p>
+
+                    <h3>Skills</h3>
+                    <p>{{ profile.skills|default:"Not added yet." }}</p>
+
+                    <h3>Interests</h3>
+                    <p>{{ profile.interests|default:"Not added yet." }}</p>
+
+                </div>
+
+                <a href="{% url 'edit_profile' %}" class="follow-button">
+                    Edit Profile
+                </a>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

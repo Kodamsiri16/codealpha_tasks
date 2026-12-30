@@ -1,0 +1,43 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | SkillLoop</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+</head>
+<body>
+
+<div class="register-container">
+    <div class="register-card">
+
+        <h1 class="register-logo">SkillLoop.</h1>
+
+        <h2>Welcome back!</h2>
+
+        <p class="register-subtitle">
+            Login to continue learning and connecting.
+        </p>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            {{ form.as_p }}
+
+            <button type="submit" class="register-button">
+                Login to SkillLoop
+            </button>
+        </form>
+
+        <p class="login-link">
+            Don't have an account?
+            <a href="{% url 'register' %}">Create Account</a>
+        </p>
+
+    </div>
+</div>
+
+</body>
+</html>

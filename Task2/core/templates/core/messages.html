@@ -1,0 +1,162 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Messages | SkillLoop</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=11">
+
+    <style>
+        .logout-form {
+            margin: 0;
+            width: 100%;
+        }
+
+        .logout-form button {
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            font: inherit;
+            background: transparent;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <h2 class="logo">SkillLoop</h2>
+        <p class="tagline">Learn Together. Grow Together.</p>
+
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'explore' %}">🔍 Explore</a>
+            <a href="{% url 'network' %}">My Network</a>
+            <a href="{% url 'messages' %}" class="active">Messages</a>
+            <a href="{% url 'profile' %}">My Profile</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    ↪ Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <h2>Messages</h2>
+        </div>
+
+        <section class="welcome-section">
+            <h1>Your Conversations</h1>
+            <p>Connect and communicate with your fellow students.</p>
+        </section>
+
+        <section class="feed-section">
+
+            <div class="create-post-card">
+
+                <h3>Recent Conversations</h3>
+
+                {% for conversation in conversations %}
+
+                    <a
+                        href="{% url 'chat' conversation.user.username %}"
+                        class="conversation-link"
+                    >
+
+                        <div class="suggested-student conversation-card">
+
+                            <div class="student-info">
+
+                                {% if conversation.user.student_profile.profile_photo %}
+
+                                    <img
+                                        src="{{ conversation.user.student_profile.profile_photo.url }}"
+                                        class="student-avatar"
+                                        alt="Profile"
+                                    >
+
+                                {% else %}
+
+                                    <div class="avatar-placeholder">
+                                        {{ conversation.user.username|first|upper }}
+                                    </div>
+
+                                {% endif %}
+
+                                <div class="student-details">
+
+                                    <h4>{{ conversation.user.username }}</h4>
+
+                                    <p>
+                                        {% if conversation.last_message.sender_id == request.user.id %}
+                                            You:
+                                        {% endif %}
+
+                                        {{ conversation.last_message.content|truncatechars:45 }}
+                                    </p>
+
+                                </div>
+
+                            </div>
+
+                            <div class="conversation-meta">
+
+                                <small class="conversation-time">
+                                    {{ conversation.last_message_time|date:"M d, H:i" }}
+                                </small>
+
+                                {% if conversation.unread_count > 0 %}
+                                    <span class="unread-badge">
+                                        {{ conversation.unread_count }}
+                                    </span>
+                                {% endif %}
+
+                                <span class="follow-button">
+                                    Open Chat
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </a>
+
+                {% empty %}
+
+                    <p class="no-comments">
+                        No conversations yet. Explore students and start a conversation!
+                    </p>
+
+                    <a href="{% url 'explore' %}" class="follow-button">
+                        Explore Students
+                    </a>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

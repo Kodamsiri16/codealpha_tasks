@@ -1,0 +1,212 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Explore Students | SkillLoop</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=5">
+
+    <style>
+        .logout-form {
+            margin: 0;
+            width: 100%;
+        }
+
+        .logout-form button {
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            font: inherit;
+            background: transparent;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <h2 class="logo">SkillLoop</h2>
+        <p class="tagline">Learn Together. Grow Together.</p>
+
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'explore' %}" class="active">🔍 Explore</a>
+            <a href="{% url 'network' %}">My Network</a>
+            <a href="{% url 'messages' %}">Messages</a>
+            <a href="{% url 'profile' %}">My Profile</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    ↪ Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <div class="topbar">
+            <h2>Explore Students</h2>
+        </div>
+
+        <section class="welcome-section">
+            <h1>Discover Your Community</h1>
+            <p>Find students, explore skills and connect with learners.</p>
+        </section>
+
+        <section class="feed-section">
+
+            <div class="create-post-card">
+
+                <h3>Search Students</h3>
+
+                <form method="GET" action="{% url 'explore' %}" class="comment-form">
+
+                    <input
+                        type="text"
+                        name="q"
+                        placeholder="Search by username, skill or interest..."
+                        value="{{ query }}"
+                    >
+
+                    <button type="submit">Search</button>
+
+                </form>
+
+            </div>
+
+            <div class="create-post-card">
+
+                <h3>Students</h3>
+
+                {% for student in students %}
+
+                    <div class="suggested-student">
+
+                        <div class="student-info">
+
+                            {% if student.student_profile.profile_photo %}
+
+                                <img
+                                    src="{{ student.student_profile.profile_photo.url }}"
+                                    class="student-avatar"
+                                    alt="Profile"
+                                >
+
+                            {% else %}
+
+                                <div class="avatar-placeholder">
+                                    {{ student.username|first|upper }}
+                                </div>
+
+                            {% endif %}
+
+                            <div class="student-details">
+
+                                <h4>
+                                    <a
+                                        href="{% url 'student_profile' student.username %}"
+                                        class="student-name-link"
+                                    >
+                                        {{ student.username }}
+                                    </a>
+                                </h4>
+
+                                <p>
+                                    {{ student.student_profile.skills|default:"Skills not added yet" }}
+                                </p>
+
+                            </div>
+
+                        </div>
+
+                        <div class="student-actions">
+
+                            <a
+                                href="{% url 'student_profile' student.username %}"
+                                class="follow-button"
+                            >
+                                View Profile
+                            </a>
+
+                            {% if student.id in following_ids %}
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'unfollow_user' student.id %}"
+                                >
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="next"
+                                        value="{% url 'explore' %}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="follow-button following-button"
+                                    >
+                                        Following
+                                    </button>
+                                </form>
+
+                            {% else %}
+
+                                <form
+                                    method="POST"
+                                    action="{% url 'follow_user' student.id %}"
+                                >
+                                    {% csrf_token %}
+
+                                    <input
+                                        type="hidden"
+                                        name="next"
+                                        value="{% url 'explore' %}"
+                                    >
+
+                                    <button
+                                        type="submit"
+                                        class="follow-button"
+                                    >
+                                        Follow
+                                    </button>
+                                </form>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+                {% empty %}
+
+                    <p class="no-comments">
+                        No students found. Try another username or skill.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

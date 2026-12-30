@@ -1,0 +1,139 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Notifications | SkillLoop</title>
+
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}?v=17">
+
+    <style>
+        .logout-form {
+            margin: 0;
+            width: 100%;
+        }
+
+        .logout-form button {
+            width: 100%;
+            border: none;
+            cursor: pointer;
+            text-align: left;
+            font: inherit;
+            background: transparent;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+
+        <h2 class="logo">SkillLoop</h2>
+        <p class="tagline">Learn Together. Grow Together.</p>
+
+        <nav>
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'explore' %}">Explore</a>
+            <a href="{% url 'network' %}">My Network</a>
+            <a href="{% url 'messages' %}">Messages</a>
+            <a href="{% url 'notifications' %}" class="active">Notifications</a>
+            <a href="{% url 'saved_posts' %}">Saved Posts</a>
+            <a href="{% url 'profile' %}">My Profile</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <form method="POST" action="{% url 'logout' %}" class="logout-form">
+                {% csrf_token %}
+                <button type="submit" class="logout-link">
+                    ↪ Logout
+                </button>
+            </form>
+        </div>
+
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <h1>Notifications</h1>
+        </header>
+
+        <section class="notifications-section">
+
+            {% if unread_count %}
+
+                <form method="POST" action="{% url 'mark_notifications_read' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="mark-read-btn">
+                        Mark all as read
+                    </button>
+                </form>
+
+            {% endif %}
+
+            {% for notification in notifications %}
+
+                <div class="notification-card {% if not notification.is_read %}unread{% endif %}">
+
+                    <div class="notification-icon">
+
+                        {% if notification.notification_type == 'like' %}
+                            ❤️
+                        {% elif notification.notification_type == 'comment' %}
+                            💬
+                        {% elif notification.notification_type == 'follow' %}
+                            👥
+                        {% else %}
+                            🔔
+                        {% endif %}
+
+                    </div>
+
+                    <div class="notification-content">
+
+                        <p>{{ notification.message }}</p>
+
+                        {% if notification.actor %}
+                            <small>
+                                From: {{ notification.actor.username }}
+                            </small>
+                        {% endif %}
+
+                        <small>
+                            {{ notification.created_at|date:"d M Y, h:i A" }}
+                        </small>
+
+                        {% if notification.post %}
+                            <a href="{% url 'home' %}">
+                                View post
+                            </a>
+                        {% endif %}
+
+                    </div>
+
+                </div>
+
+            {% empty %}
+
+                <div class="empty-state">
+                    <h3>You're all caught up!</h3>
+                    <p>No notifications yet.</p>
+                </div>
+
+            {% endfor %}
+
+        </section>
+
+    </main>
+
+</div>
+
+</body>
+</html>

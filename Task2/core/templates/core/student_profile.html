@@ -1,0 +1,238 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ student.username }} | SkillLoop</title>
+    <link rel="stylesheet" href="{% static 'core/css/style.css' %}">
+    <style>
+        .student-profile-page {
+            max-width: 750px;
+            margin: 40px auto;
+            padding: 25px;
+            background: #ffffff;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(36, 50, 71, 0.08);
+        }
+
+        .student-profile-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #e1e9e9;
+        }
+
+        .student-profile-header img,
+        .student-profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin-bottom: 12px;
+        }
+
+        .student-profile-avatar {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #dce9e7;
+            color: #243247;
+            font-size: 35px;
+            font-weight: bold;
+        }
+
+        .student-profile-header h2 {
+            color: #243247;
+            margin: 5px;
+        }
+
+        .student-profile-header p {
+            color: #89949c;
+        }
+
+        .student-profile-details {
+            padding: 20px 0;
+        }
+
+        .student-profile-details h3 {
+            color: #243247;
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .student-profile-details p {
+            color: #52606b;
+            margin-bottom: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .student-posts h3 {
+            color: #243247;
+            border-top: 1px solid #e1e9e9;
+            padding-top: 20px;
+        }
+
+        .student-post {
+            background: #eef3f4;
+            padding: 14px;
+            border-radius: 10px;
+            margin-top: 12px;
+            color: #303b46;
+        }
+
+        .back-home {
+            display: inline-block;
+            margin-bottom: 18px;
+            color: #4f7c78;
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .profile-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin: 20px 0;
+        }
+
+        .message-student-button,
+        .block-student-button,
+        .unblock-student-button {
+            display: inline-block;
+            padding: 11px 25px;
+            border: none;
+            border-radius: 9px;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .message-student-button {
+            background: #4f7c78;
+            color: #ffffff;
+        }
+
+        .message-student-button:hover {
+            background: #243247;
+        }
+
+        .block-student-button {
+            background: #f5e6e6;
+            color: #a33d3d;
+        }
+
+        .block-student-button:hover {
+            background: #f0d5d5;
+        }
+
+        .unblock-student-button {
+            background: #dce9e7;
+            color: #243247;
+        }
+
+        .unblock-student-button:hover {
+            background: #c8ddda;
+        }
+    </style>
+</head>
+
+<body style="background: #eef3f4;">
+
+<div class="student-profile-page">
+
+    <a href="{% url 'home' %}" class="back-home">
+        ← Back to Home
+    </a>
+
+    <div class="student-profile-header">
+
+        {% if profile.profile_photo %}
+            <img src="{{ profile.profile_photo.url }}" alt="Profile photo">
+        {% else %}
+            <div class="student-profile-avatar">
+                {{ student.username|first|upper }}
+            </div>
+        {% endif %}
+
+        <h2>{{ student.username }}</h2>
+
+        {% if profile.college %}
+            <p>{{ profile.college }}</p>
+        {% endif %}
+
+    </div>
+
+    <div class="student-profile-details">
+
+        <h3>About</h3>
+        <p>{{ profile.bio|default:"No bio added yet." }}</p>
+
+        <h3>Department</h3>
+        <p>{{ profile.department|default:"Not added yet." }}</p>
+
+        <h3>Skills</h3>
+        <p>{{ profile.skills|default:"Not added yet." }}</p>
+
+        <h3>Interests</h3>
+        <p>{{ profile.interests|default:"Not added yet." }}</p>
+
+    </div>
+
+    {% if user.is_authenticated and user != student %}
+
+        <div class="profile-actions">
+
+            {% if is_blocked_by_me %}
+
+                <form method="POST" action="{% url 'unblock_user' student.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="unblock-student-button">
+                        Unblock User
+                    </button>
+                </form>
+
+            {% else %}
+
+                {% if not is_blocked_by_them %}
+                    <a href="{% url 'chat' student.username %}" class="message-student-button">
+                        💬 Message
+                    </a>
+                {% endif %}
+
+                <form method="POST" action="{% url 'block_user' student.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="block-student-button">
+                        Block User
+                    </button>
+                </form>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+    <div class="student-posts">
+
+        <h3>Posts by {{ student.username }}</h3>
+
+        {% for post in posts %}
+            <div class="student-post">
+                <p>{{ post.content }}</p>
+                <small>{{ post.created_at|date:"M d, Y · h:i A" }}</small>
+            </div>
+        {% empty %}
+            <p>No posts yet.</p>
+        {% endfor %}
+
+    </div>
+
+</div>
+
+</body>
+</html>
