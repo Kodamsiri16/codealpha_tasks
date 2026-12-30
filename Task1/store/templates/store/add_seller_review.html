@@ -1,0 +1,209 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Review Seller | ReLoop</title>
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #F8F5EC;
+            color: #292D27;
+            padding: 25px;
+        }
+
+        .review-box {
+            max-width: 520px;
+            margin: 55px auto;
+            background: white;
+            padding: 32px;
+            border-radius: 16px;
+            border: 1px solid #E5E8DC;
+            box-shadow: 0 8px 25px rgba(53,92,53,0.07);
+        }
+
+        h1 {
+            color: #355C35;
+            margin-top: 0;
+            font-size: 27px;
+        }
+
+        .subtitle {
+            color: #777D70;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .seller-name {
+            background: #F2F5E9;
+            padding: 13px;
+            border-radius: 9px;
+            margin: 22px 0;
+            color: #355C35;
+            font-weight: bold;
+        }
+
+        .rating-options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin: 15px 0 25px;
+        }
+
+        .rating-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            border: 1px solid #E5E8DC;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+
+        .rating-option:hover {
+            background: #F7F8F2;
+        }
+
+        input[type="radio"] {
+            accent-color: #355C35;
+        }
+
+        label.field-label {
+            display: block;
+            color: #355C35;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 120px;
+            resize: vertical;
+            padding: 13px;
+            border: 1px solid #DDE2D5;
+            border-radius: 9px;
+            font-family: Arial, sans-serif;
+            font-size: 14px;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: #66845B;
+        }
+
+        .submit-btn {
+            width: 100%;
+            margin-top: 22px;
+            padding: 14px;
+            background: #355C35;
+            color: white;
+            border: none;
+            border-radius: 9px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            background: #244524;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 18px;
+            color: #66845B;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        .error-message {
+            color: #B33A3A;
+            font-size: 13px;
+            margin-top: 12px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="review-box">
+
+    <h1>Review Seller</h1>
+
+    <p class="subtitle">
+        Share your experience with this seller. Your feedback helps
+        other buyers make better decisions.
+    </p>
+
+    <div class="seller-name">
+        Seller: {{ seller.username }}
+    </div>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <label class="field-label">How was your experience?</label>
+
+        <div class="rating-options">
+
+            <label class="rating-option">
+                <input type="radio" name="rating" value="5" required>
+                ⭐⭐⭐⭐⭐ - Trusted seller, good communication
+            </label>
+
+            <label class="rating-option">
+                <input type="radio" name="rating" value="4">
+                ⭐⭐⭐⭐ - Good seller, product as described
+            </label>
+
+            <label class="rating-option">
+                <input type="radio" name="rating" value="3">
+                ⭐⭐⭐ - Average experience
+            </label>
+
+            <label class="rating-option">
+                <input type="radio" name="rating" value="2">
+                ⭐⭐ - Poor communication or misleading details
+            </label>
+
+            <label class="rating-option">
+                <input type="radio" name="rating" value="1">
+                ⭐ - Bad transaction experience
+            </label>
+
+        </div>
+
+        <label class="field-label" for="comment">
+            Write your feedback
+        </label>
+
+        <textarea
+            id="comment"
+            name="comment"
+            placeholder="Share your experience with this seller..."
+            required
+            minlength="3"
+        ></textarea>
+
+        <button type="submit" class="submit-btn">
+            Submit Review
+        </button>
+
+    </form>
+
+    <a href="{% url 'my_orders' %}" class="back-link">
+        ← Back to My Orders
+    </a>
+
+</div>
+
+</body>
+</html>

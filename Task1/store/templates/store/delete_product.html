@@ -1,0 +1,63 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Delete Product - ReLoop</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f7f5;
+            padding: 30px;
+        }
+
+        .delete-box {
+            max-width: 450px;
+            margin: 60px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        h1 {
+            color: #174c3c;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #c62828;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        a {
+            color: #174c3c;
+            margin-left: 15px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="delete-box">
+
+    <h1>Delete Product</h1>
+
+    <p>
+        Are you sure you want to delete
+        <strong>{{ product.name }}</strong>?
+    </p>
+
+    <form method="POST">
+        {% csrf_token %}
+        <button type="submit">Yes, Delete</button>
+        <a href="{% url 'my_products' %}">Cancel</a>
+    </form>
+
+</div>
+
+</body>
+</html>

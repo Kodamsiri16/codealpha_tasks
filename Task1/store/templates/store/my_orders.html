@@ -1,0 +1,383 @@
+﻿
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Orders | ReLoop</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}?v=6">
+
+    <style>
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: #F8F5EC;
+            color: #292D27;
+            font-family: 'Inter', 'Trebuchet MS', Arial, sans-serif;
+        }
+
+        .main-content { padding: 35px; }
+        .page-header { margin-bottom: 28px; }
+
+        .page-header h1 {
+            font-family: 'Playfair Display', Georgia, serif;
+            color: #355C35;
+            font-size: 30px;
+            margin: 0 0 8px;
+        }
+
+        .page-header p {
+            color: #777D70;
+            font-size: 14px;
+        }
+
+        .order-card {
+            background: white;
+            border: 1px solid #E5E8DC;
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 18px rgba(53, 92, 53, 0.05);
+        }
+
+        .order-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .order-top h2 {
+            color: #355C35;
+            font-size: 19px;
+            margin: 0;
+        }
+
+        .status {
+            background: #E7EDD5;
+            color: #355C35;
+            padding: 7px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .order-date {
+            color: #858B7E;
+            font-size: 13px;
+            margin-bottom: 22px;
+        }
+
+        .product-heading {
+            color: #355C35;
+            font-size: 15px;
+            margin-bottom: 12px;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            background: #F7F8F2;
+            padding: 16px;
+            border-radius: 11px;
+            margin-bottom: 10px;
+        }
+
+        .product-item h3 {
+            color: #355C35;
+            font-size: 15px;
+            margin: 0 0 7px;
+        }
+
+        .product-link {
+            color: #355C35;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .product-link:hover {
+            color: #7A9256;
+            text-decoration: underline;
+        }
+
+        .view-product {
+            display: inline-block;
+            margin-top: 6px;
+            color: #7A9256;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .product-item p {
+            color: #777D70;
+            font-size: 13px;
+            margin: 4px 0;
+        }
+
+        .item-price {
+            color: #355C35 !important;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .total {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+            border-top: 1px solid #E5E8DC;
+            padding-top: 18px;
+            margin-top: 18px;
+            color: #355C35;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .seller-review-section {
+            margin-top: 20px;
+            padding: 18px;
+            background: #F7F8F2;
+            border-radius: 12px;
+        }
+
+        .seller-review-section h3 {
+            color: #355C35;
+            font-size: 15px;
+            margin: 0 0 12px;
+        }
+
+        .seller-review-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            padding: 12px 0;
+            border-top: 1px solid #E5E8DC;
+        }
+
+        .seller-review-row:first-of-type {
+            border-top: none;
+        }
+
+        .seller-name {
+            color: #355C35;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .review-btn {
+            display: inline-block;
+            background: #355C35;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s;
+        }
+
+        .review-btn:hover {
+            background: #244524;
+        }
+
+        .reviewed-label {
+            color: #6C8050;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            background: white;
+            text-align: center;
+            padding: 55px 20px;
+            border-radius: 16px;
+            border: 1px solid #E5E8DC;
+        }
+
+        .empty-icon {
+            font-size: 42px;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h2 {
+            font-family: 'Playfair Display', Georgia, serif;
+            color: #355C35;
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: #777D70;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .shop-btn {
+            display: inline-block;
+            background: #355C35;
+            color: white;
+            padding: 12px 22px;
+            border-radius: 9px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .shop-btn:hover { background: #244524; }
+
+        @media(max-width: 650px) {
+            .main-content { padding: 20px 14px; }
+            .page-header h1 { font-size: 25px; }
+            .order-card { padding: 17px; }
+
+            .product-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .total { font-size: 15px; }
+
+            .seller-review-row {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .review-btn {
+                width: 100%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <h2 class="logo">ReLoop</h2>
+
+        <nav class="sidebar-menu">
+            <a href="{% url 'home' %}">Home</a>
+            <a href="{% url 'explore_products' %}">Explore Products</a>
+            <a href="{% url 'seller_dashboard' %}">Seller Dashboard</a>
+            <a href="{% url 'add_product' %}">Add Product</a>
+
+            {% if user.product_set.exists %}
+                <a href="{% url 'my_products' %}">My Products</a>
+            {% endif %}
+
+            <a href="{% url 'my_wishlist' %}">My Wishlist</a>
+            <a href="{% url 'view_cart' %}">My Cart</a>
+            <a href="{% url 'my_orders' %}" class="active">My Orders</a>
+
+            <form method="POST" action="{% url 'logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="sidebar-logout">Logout</button>
+            </form>
+        </nav>
+    </aside>
+
+    <main class="main-content">
+
+        <div class="page-header">
+            <h1>My Orders</h1>
+            <p>Keep track of your purchases on ReLoop.</p>
+        </div>
+
+        {% for order in orders %}
+            <div class="order-card">
+
+                <div class="order-top">
+                    <h2>Order #{{ order.id }}</h2>
+                    <span class="status">Confirmed</span>
+                </div>
+
+                <p class="order-date">
+                    Placed on {{ order.created_at|date:"d M Y" }}
+                </p>
+
+                <h3 class="product-heading">Purchased Items</h3>
+
+                {% for item in order.items.all %}
+                    <div class="product-item">
+                        <div>
+                            <h3>
+                                <a href="{% url 'product_detail' item.product.id %}"
+                                   class="product-link">
+                                    {{ item.product.name }}
+                                </a>
+                            </h3>
+
+                            <a href="{% url 'product_detail' item.product.id %}"
+                               class="view-product">
+                                View Product Details →
+                            </a>
+
+                            <p>Quantity: {{ item.quantity }}</p>
+                            <p>Price per item: ₹{{ item.price|floatformat:2 }}</p>
+                            <p>Seller: {{ item.product.seller.username }}</p>
+                        </div>
+
+                        <p class="item-price">
+                            ₹{{ item.subtotal|floatformat:2 }}
+                        </p>
+                    </div>
+                {% empty %}
+                    <p class="order-date">
+                        No individual product details available.
+                    </p>
+                {% endfor %}
+
+                <div class="total">
+                    <span>Order Total:</span>
+                    <span>₹{{ order.total_amount|floatformat:2 }}</span>
+                </div>
+
+                {% if order.reviewable_sellers %}
+                    <div class="seller-review-section">
+
+                        <h3>Rate Your Sellers</h3>
+
+                        {% for seller in order.reviewable_sellers %}
+                            <div class="seller-review-row">
+
+                                <span class="seller-name">
+                                    {{ seller.username }}
+                                </span>
+
+                                <a href="{% url 'add_seller_review' seller.id order.id %}"
+                                   class="review-btn">
+                                    ⭐ Review Seller
+                                </a>
+
+                            </div>
+                        {% endfor %}
+
+                    </div>
+                {% endif %}
+
+            </div>
+
+        {% empty %}
+            <div class="empty-state">
+                <div class="empty-icon">📦</div>
+                <h2>No Orders Yet</h2>
+                <p>Your purchased products will appear here.</p>
+
+                <a href="{% url 'explore_products' %}" class="shop-btn">
+                    Explore Products
+                </a>
+            </div>
+        {% endfor %}
+
+    </main>
+</div>
+</body>
+</html>

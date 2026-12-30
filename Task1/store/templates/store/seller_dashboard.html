@@ -1,0 +1,410 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Seller Dashboard | ReLoop</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}?v=9">
+
+    <style>
+        .dashboard-container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .dashboard-heading {
+            margin-bottom: 30px;
+        }
+
+        .dashboard-heading h1 {
+            font-size: 30px;
+            color: #243247;
+            margin-bottom: 8px;
+        }
+
+        .dashboard-heading p {
+            color: #718096;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 18px;
+            margin-bottom: 35px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 24px;
+            border-radius: 14px;
+            border: 1px solid #e5e9ed;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        }
+
+        .stat-card p {
+            color: #718096;
+            font-size: 14px;
+            margin-bottom: 12px;
+        }
+
+        .stat-card h2 {
+            color: #243247;
+            font-size: 28px;
+        }
+
+        .sales-section,
+        .reviews-section {
+            background: white;
+            border: 1px solid #e5e9ed;
+            border-radius: 14px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .sales-section h2,
+        .reviews-section h2 {
+            color: #243247;
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .sales-table-wrapper {
+            overflow-x: auto;
+        }
+
+        .sales-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        .sales-table th,
+        .sales-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #edf0f2;
+        }
+
+        .sales-table th {
+            color: #718096;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .sales-table td {
+            color: #344054;
+            font-size: 14px;
+        }
+
+        .sale-status {
+            background: #e3f1eb;
+            color: #287454;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .empty-sales,
+        .empty-reviews {
+            text-align: center;
+            padding: 35px 10px;
+            color: #718096;
+        }
+
+        .review-summary {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f4f7f6;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .review-summary h3 {
+            font-size: 27px;
+            color: #243247;
+        }
+
+        .review-summary p {
+            color: #718096;
+            font-size: 13px;
+        }
+
+        .review-card {
+            border: 1px solid #edf0f2;
+            border-radius: 10px;
+            padding: 18px;
+            margin-bottom: 14px;
+        }
+
+        .review-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .review-buyer {
+            color: #243247;
+            font-weight: 600;
+        }
+
+        .review-rating {
+            color: #d69e27;
+            font-weight: 600;
+        }
+
+        .review-order {
+            color: #718096;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        .review-comment {
+            color: #344054;
+            font-size: 14px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .review-date {
+            color: #98a2b3;
+            font-size: 12px;
+            margin-top: 12px;
+        }
+
+        .profile-link {
+            display: inline-block;
+            margin-top: 8px;
+            color: #355C35;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+        }
+
+        .profile-link:hover {
+            text-decoration: underline;
+        }
+
+        .dashboard-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .dashboard-actions a {
+            text-decoration: none;
+            padding: 11px 20px;
+            border-radius: 8px;
+            background: #243247;
+            color: white;
+            font-size: 14px;
+        }
+
+        .dashboard-actions a.secondary {
+            background: #e5eeec;
+            color: #243247;
+        }
+
+        @media (max-width: 850px) {
+            .dashboard-stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 500px) {
+            .dashboard-container {
+                padding: 0 15px;
+            }
+
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-heading h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard-container">
+
+    <div class="dashboard-heading">
+        <h1>Seller Dashboard</h1>
+        <p>Welcome back, {{ request.user.username }}! Here's your selling activity.</p>
+
+        <a href="{% url 'seller_profile' request.user.id %}" class="profile-link">
+            View Your Public Seller Profile →
+        </a>
+    </div>
+
+    <!-- DASHBOARD STATISTICS -->
+
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <p>Total Listings</p>
+            <h2>{{ total_listings }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Available Products</p>
+            <h2>{{ available_products }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Sold Products</p>
+            <h2>{{ sold_products }}</h2>
+        </div>
+
+        <div class="stat-card">
+            <p>Total Sales</p>
+            <h2>₹{{ total_sales|floatformat:2 }}</h2>
+        </div>
+
+    </div>
+
+    <!-- RECENT SALES -->
+
+    <div class="sales-section">
+
+        <h2>Recent Sales</h2>
+
+        {% if recent_sales %}
+
+            <div class="sales-table-wrapper">
+                <table class="sales-table">
+                    <thead>
+                        <tr>
+                            <th>Product</th>
+                            <th>Buyer</th>
+                            <th>Amount</th>
+                            <th>Sale Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        {% for sale in recent_sales %}
+                            <tr>
+                                <td>{{ sale.product.name }}</td>
+                                <td>{{ sale.order.buyer.username }}</td>
+                                <td>₹{{ sale.subtotal|floatformat:2 }}</td>
+                                <td>{{ sale.order.created_at|date:"d M Y" }}</td>
+                                <td>
+                                    <span class="sale-status">Order Placed</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+        {% else %}
+
+            <div class="empty-sales">
+                <p>No orders received yet.</p>
+                <p>Your orders will appear here when a buyer places an order for your product.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- SELLER REVIEWS -->
+
+    <div class="reviews-section">
+
+        <h2>Customer Reviews</h2>
+
+        <div class="review-summary">
+
+            <div>
+                <h3>⭐ {{ average_rating|floatformat:1 }} / 5</h3>
+                <p>Average Seller Rating</p>
+            </div>
+
+            <div>
+                <h3>{{ total_reviews }}</h3>
+                <p>Total Seller Reviews</p>
+            </div>
+
+        </div>
+
+        {% if recent_reviews %}
+
+            {% for review in recent_reviews %}
+
+                <div class="review-card">
+
+                    <div class="review-top">
+
+                        <span class="review-buyer">
+                            {{ review.buyer.username }}
+                        </span>
+
+                        <span class="review-rating">
+                            ★ {{ review.rating }}/5
+                        </span>
+
+                    </div>
+
+                    <p class="review-order">
+                        Order #{{ review.order.id }}
+                    </p>
+
+                    <p class="review-comment">
+                        {{ review.comment }}
+                    </p>
+
+                    <p class="review-date">
+                        {{ review.created_at|date:"d M Y" }}
+                    </p>
+
+                </div>
+
+            {% endfor %}
+
+        {% else %}
+
+            <div class="empty-reviews">
+                <p>No seller reviews yet.</p>
+                <p>Feedback from buyers who purchase your products will appear here.</p>
+            </div>
+
+        {% endif %}
+
+    </div>
+
+    <!-- DASHBOARD ACTIONS -->
+
+    <div class="dashboard-actions">
+
+        {% if request.user.product_set.exists %}
+            <a href="{% url 'my_products' %}">My Products</a>
+        {% endif %}
+
+        <a href="{% url 'add_product' %}" class="secondary">Sell a Product</a>
+
+        <a href="{% url 'explore_products' %}" class="secondary">Explore Marketplace</a>
+
+        <a href="{% url 'home' %}" class="secondary">Back to Home</a>
+
+    </div>
+
+</div>
+
+</body>
+</html>

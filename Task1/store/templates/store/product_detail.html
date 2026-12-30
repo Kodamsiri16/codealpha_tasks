@@ -1,0 +1,398 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ product.name }} | ReLoop</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8F5EC;
+            color: #292D27;
+            padding: 40px 20px;
+        }
+
+        .page-container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #355C35;
+            margin-bottom: 25px;
+        }
+
+        .brand span {
+            color: #A8B77A;
+        }
+
+        .product-card {
+            background: white;
+            border: 1px solid #E5E8DC;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 8px 28px rgba(53, 92, 53, 0.07);
+        }
+
+        .product-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+            padding: 30px;
+        }
+
+        .image-section {
+            background: #F5F6EF;
+            border-radius: 15px;
+            min-height: 320px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .product-image {
+            width: 100%;
+            height: 320px;
+            object-fit: contain;
+            padding: 15px;
+        }
+
+        .no-image {
+            color: #89917F;
+            font-size: 14px;
+        }
+
+        .product-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 8px 0;
+        }
+
+        .availability {
+            padding: 7px 13px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            margin-bottom: 18px;
+        }
+
+        .available {
+            background: #E7EDD5;
+            color: #355C35;
+        }
+
+        .sold {
+            background: #FCE8E5;
+            color: #B44336;
+        }
+
+        .product-info h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 32px;
+            color: #355C35;
+            margin-bottom: 12px;
+        }
+
+        .price {
+            font-size: 27px;
+            font-weight: 700;
+            color: #355C35;
+            margin: 10px 0 22px;
+        }
+
+        .details {
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+            font-size: 14px;
+            color: #62695C;
+        }
+
+        .details strong {
+            color: #355C35;
+        }
+
+        .description {
+            line-height: 1.7;
+            font-size: 14px;
+            color: #62695C;
+            margin-bottom: 22px;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 28px;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 13px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            transition: 0.2s;
+            border: none;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #355C35;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #244524;
+        }
+
+        .btn-secondary {
+            background: #E7EDD5;
+            color: #355C35;
+        }
+
+        .btn-secondary:hover {
+            background: #DCE5C8;
+        }
+
+        .cart-form {
+            margin: 0;
+        }
+
+        .review-message {
+            display: inline-block;
+            padding: 12px 15px;
+            border-radius: 10px;
+            background: #F7F8F2;
+            color: #62695C;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        .section {
+            padding: 25px 30px;
+            border-top: 1px solid #E5E8DC;
+        }
+
+        .section h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 21px;
+            color: #355C35;
+            margin-bottom: 15px;
+        }
+
+        .seller-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+            background: #F7F8F2;
+            padding: 17px;
+            border-radius: 12px;
+        }
+
+        .seller-name {
+            font-size: 15px;
+            font-weight: 700;
+            color: #355C35;
+        }
+
+        .seller-description {
+            font-size: 12px;
+            color: #858B7E;
+            margin-top: 5px;
+        }
+
+        .muted {
+            color: #858B7E;
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 22px;
+            color: #355C35;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media(max-width: 650px) {
+            body {
+                padding: 22px 12px;
+            }
+
+            .product-main {
+                grid-template-columns: 1fr;
+                padding: 18px;
+                gap: 22px;
+            }
+
+            .image-section {
+                min-height: 230px;
+            }
+
+            .product-image {
+                height: 230px;
+            }
+
+            .product-info h1 {
+                font-size: 26px;
+            }
+
+            .section {
+                padding: 20px 18px;
+            }
+
+            .action-buttons {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .btn {
+                text-align: center;
+                width: 100%;
+            }
+
+            .cart-form {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="page-container">
+
+    <div class="brand">Re<span>Loop</span></div>
+
+    <div class="product-card">
+
+        <div class="product-main">
+
+            <div class="image-section">
+                {% if product.image %}
+                    <img src="{{ product.image.url }}"
+                         alt="{{ product.name }}"
+                         class="product-image">
+                {% else %}
+                    <span class="no-image">No product image available</span>
+                {% endif %}
+            </div>
+
+            <div class="product-info">
+
+                {% if product.is_available %}
+                    <span class="availability available">Available</span>
+                {% else %}
+                    <span class="availability sold">Sold</span>
+                {% endif %}
+
+                <h1>{{ product.name }}</h1>
+
+                <div class="price">₹{{ product.price }}</div>
+
+                <p class="description">
+                    {{ product.description }}
+                </p>
+
+                <div class="details">
+                    <p><strong>Category:</strong> {{ product.category }}</p>
+                    <p><strong>Condition:</strong> {{ product.condition }}</p>
+                </div>
+
+                <div class="action-buttons">
+
+                    {% if product.is_available and product.seller != user %}
+                        <form method="POST"
+                              action="{% url 'add_to_cart' product.id %}"
+                              class="cart-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-primary">
+                                Add to Cart
+                            </button>
+                        </form>
+
+                    {% elif not product.is_available %}
+                        <span class="availability sold">
+                            This product has been sold.
+                        </span>
+                    {% else %}
+                        <span class="availability available">
+                            This is your product.
+                        </span>
+                    {% endif %}
+
+                    {% if is_owner %}
+                        <span class="review-message">
+                            You cannot review your own seller account.
+                        </span>
+                    {% elif user.is_authenticated %}
+                        <span class="review-message">
+                            Purchased this product? You can review the seller from My Orders.
+                        </span>
+                    {% endif %}
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="section">
+            <h2>Seller Information</h2>
+
+            <div class="seller-card">
+
+                <div>
+                    <div class="seller-name">
+                        {{ product.seller.username }}
+                    </div>
+
+                    <p class="seller-description">
+                        View seller ratings and customer feedback.
+                    </p>
+                </div>
+
+                <a href="{% url 'seller_profile' product.seller.id %}"
+                   class="btn btn-primary">
+                    View Seller Profile
+                </a>
+
+            </div>
+        </div>
+
+    </div>
+
+    <a href="{% url 'home' %}" class="back-link">
+        Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

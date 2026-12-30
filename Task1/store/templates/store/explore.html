@@ -1,0 +1,378 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Explore Products | ReLoop</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}?v=7">
+
+    <style>
+        .explore-header {
+            margin-bottom: 25px;
+        }
+
+        .explore-header h1 {
+            color: #355C35;
+            margin-bottom: 8px;
+        }
+
+        .explore-header p {
+            color: #777D70;
+        }
+
+        .explore-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 25px 0;
+            align-items: center;
+        }
+
+        .explore-filters input,
+        .explore-filters select {
+            padding: 12px 15px;
+            border: 1px solid #dce3ce;
+            border-radius: 8px;
+            background: white;
+            font-size: 14px;
+        }
+
+        .explore-filters input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .explore-filters button {
+            padding: 12px 22px;
+            border: none;
+            border-radius: 8px;
+            background: #355C35;
+            color: white;
+            cursor: pointer;
+        }
+
+        .explore-title {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 30px 0 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .explore-title h2 {
+            color: #355C35;
+        }
+
+        .explore-count {
+            color: #777D70;
+            font-size: 14px;
+        }
+
+        .no-product-image {
+            height: 175px;
+            background: #E7EDD5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #355C35;
+        }
+
+        .explore-empty {
+            text-align: center;
+            padding: 55px 20px;
+            background: #fff;
+            border-radius: 12px;
+            color: #777D70;
+        }
+
+        .explore-empty h3 {
+            color: #355C35;
+            margin-bottom: 10px;
+        }
+
+        .product-actions form {
+            display: inline-block;
+            margin: 0;
+        }
+
+        .product-actions button {
+            cursor: pointer;
+            border: none;
+        }
+
+        .explore-message {
+            padding: 12px 16px;
+            margin-bottom: 15px;
+            background: #E7EDD5;
+            color: #355C35;
+            border-radius: 8px;
+        }
+
+        .wishlist-button {
+            min-width: 42px;
+            min-height: 40px;
+            font-size: 21px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        @media (max-width: 600px) {
+            .explore-filters {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .explore-filters input,
+            .explore-filters select,
+            .explore-filters button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <h2 class="logo">ReLoop</h2>
+
+        <nav class="sidebar-menu">
+            <a href="{% url 'home' %}">🏠 Home</a>
+            <a href="{% url 'explore_products' %}" class="active">🔍 Explore Products</a>
+
+            {% if user.is_authenticated %}
+                <a href="{% url 'seller_dashboard' %}">📊 Seller Dashboard</a>
+                <a href="{% url 'add_product' %}">➕ Add Product</a>
+
+                {% if user.product_set.exists %}
+                    <a href="{% url 'my_products' %}">📦 My Products</a>
+                {% endif %}
+
+                <a href="{% url 'my_wishlist' %}">❤️ My Wishlist</a>
+                <a href="{% url 'view_cart' %}">🛒 My Cart</a>
+                <a href="{% url 'my_orders' %}">📋 My Orders</a>
+
+                <form method="POST" action="{% url 'logout' %}">
+                    {% csrf_token %}
+                    <button type="submit" class="sidebar-logout">
+                        🚪 Logout
+                    </button>
+                </form>
+            {% else %}
+                <a href="{% url 'login' %}">🔑 Login</a>
+                <a href="{% url 'register' %}">📝 Register</a>
+            {% endif %}
+        </nav>
+    </aside>
+
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <div class="explore-header">
+            <h1>Explore Products</h1>
+            <p>Discover pre-loved products and give them a second life.</p>
+        </div>
+
+        <!-- Messages -->
+        {% if messages %}
+            {% for message in messages %}
+                <div class="explore-message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+
+        <!-- Search and Filters -->
+        <form method="GET" class="explore-filters">
+
+            <input
+                type="text"
+                name="q"
+                placeholder="Search products..."
+                value="{{ query }}"
+            >
+
+            <select name="category">
+
+                <option value="">All Categories</option>
+
+                <option value="Books" {% if selected_category == "Books" %}selected{% endif %}>
+                    Books
+                </option>
+
+                <option value="Electronics" {% if selected_category == "Electronics" %}selected{% endif %}>
+                    Electronics
+                </option>
+
+                <option value="Clothing" {% if selected_category == "Clothing" %}selected{% endif %}>
+                    Clothing
+                </option>
+
+                <option value="Furniture" {% if selected_category == "Furniture" %}selected{% endif %}>
+                    Furniture
+                </option>
+
+                <option value="Stationery" {% if selected_category == "Stationery" %}selected{% endif %}>
+                    Stationery
+                </option>
+
+                <option value="Home & Living" {% if selected_category == "Home & Living" %}selected{% endif %}>
+                    Home & Living
+                </option>
+
+                <option value="Accessories" {% if selected_category == "Accessories" %}selected{% endif %}>
+                    Accessories
+                </option>
+
+                <option value="Art & Crafts" {% if selected_category == "Art & Crafts" %}selected{% endif %}>
+                    Art & Crafts
+                </option>
+
+                <option value="Sports & Fitness" {% if selected_category == "Sports & Fitness" %}selected{% endif %}>
+                    Sports & Fitness
+                </option>
+
+                <option value="Others" {% if selected_category == "Others" %}selected{% endif %}>
+                    Others
+                </option>
+
+            </select>
+
+            <select name="sort">
+                <option value="">Default Sorting</option>
+                <option value="price_low" {% if selected_sort == "price_low" %}selected{% endif %}>Price: Low to High</option>
+                <option value="price_high" {% if selected_sort == "price_high" %}selected{% endif %}>Price: High to Low</option>
+                <option value="oldest" {% if selected_sort == "oldest" %}selected{% endif %}>Oldest First</option>
+            </select>
+
+            <button type="submit">Search</button>
+
+        </form>
+
+
+        <!-- Products -->
+        <div class="explore-title">
+            <h2>All Products</h2>
+
+            <span class="explore-count">
+                {{ products|length }} products found
+            </span>
+        </div>
+
+
+        {% if products %}
+
+            <div class="product-grid">
+
+                {% for product in products %}
+
+                    <div class="product-card">
+
+                        <a href="{% url 'product_detail' product.id %}">
+                            {% if product.image %}
+                                <img
+                                    src="{{ product.image.url }}"
+                                    alt="{{ product.name }}"
+                                >
+                            {% else %}
+                                <div class="no-product-image">
+                                    No Image Available
+                                </div>
+                            {% endif %}
+                        </a>
+
+
+                        <div class="product-info">
+
+                            <h3>{{ product.name }}</h3>
+
+                            <p>{{ product.description|truncatewords:12 }}</p>
+
+                            <div class="product-price">
+                                ₹{{ product.price|floatformat:2 }}
+                            </div>
+
+                            <span class="condition-tag">
+                                {{ product.condition }}
+                            </span>
+
+
+                            <div class="product-actions">
+
+                                <a
+                                    href="{% url 'product_detail' product.id %}"
+                                    class="btn-primary"
+                                >
+                                    View Details
+                                </a>
+
+
+                                {% if user.is_authenticated %}
+
+                                    {% if user.id != product.seller_id %}
+
+                                        <form
+                                            method="POST"
+                                            action="{% url 'add_to_cart' product.id %}"
+                                        >
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn-primary">
+                                                Add to Cart
+                                            </button>
+                                        </form>
+
+                                    {% endif %}
+
+                                    <!-- Wishlist button for every product -->
+                                    <form
+                                        method="POST"
+                                        action="{% url 'add_to_wishlist' product.id %}"
+                                    >
+                                        {% csrf_token %}
+                                        <button
+                                            type="submit"
+                                            class="btn-secondary wishlist-button"
+                                            title="Add to Wishlist"
+                                        >
+                                            ♡
+                                        </button>
+                                    </form>
+
+                                {% endif %}
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+        {% else %}
+
+            <div class="explore-empty">
+                <h3>No Products Found</h3>
+                <p>Try changing your search or category filters.</p>
+            </div>
+
+        {% endif %}
+
+    </main>
+
+</div>
+
+</body>
+</html>

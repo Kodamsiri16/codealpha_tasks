@@ -1,0 +1,251 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ seller.username }} | ReLoop</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #F8F5EC;
+            color: #292D27;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #355C35;
+            margin-bottom: 25px;
+        }
+
+        .brand span {
+            color: #A8B77A;
+        }
+
+        .card {
+            background: white;
+            border: 1px solid #E5E8DC;
+            border-radius: 18px;
+            padding: 28px;
+            margin-bottom: 22px;
+            box-shadow: 0 8px 28px rgba(53, 92, 53, 0.06);
+        }
+
+        h1, h2 {
+            font-family: 'Playfair Display', serif;
+            color: #355C35;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        h2 {
+            font-size: 22px;
+            margin-bottom: 18px;
+        }
+
+        .muted {
+            color: #858B7E;
+            font-size: 14px;
+        }
+
+        .rating-box {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin-top: 22px;
+        }
+
+        .rating-number {
+            font-size: 38px;
+            font-weight: 700;
+            color: #355C35;
+        }
+
+        .stars {
+            color: #D69E32;
+            font-size: 22px;
+            letter-spacing: 2px;
+        }
+
+        .review-count {
+            color: #858B7E;
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .review-card {
+            background: #F7F8F2;
+            border-radius: 12px;
+            padding: 18px;
+            margin-bottom: 13px;
+        }
+
+        .review-top {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+        }
+
+        .buyer-name {
+            color: #355C35;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .review-stars {
+            color: #D69E32;
+            font-size: 15px;
+        }
+
+        .comment {
+            font-size: 14px;
+            line-height: 1.7;
+            color: #62695C;
+            margin-bottom: 10px;
+            overflow-wrap: anywhere;
+        }
+
+        .date {
+            color: #858B7E;
+            font-size: 12px;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 5px;
+            color: #355C35;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media(max-width: 600px) {
+            body {
+                padding: 22px 12px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="brand">Re<span>Loop</span></div>
+
+    <div class="card">
+
+        <h1>{{ seller.username }}</h1>
+
+        <p class="muted">ReLoop Seller Profile</p>
+
+        <div class="rating-box">
+
+            <div>
+                {% if average_rating %}
+                    <div class="rating-number">
+                        {{ average_rating|floatformat:1 }}/5
+                    </div>
+                    <div class="stars">
+                        {% with rounded_rating=average_rating|floatformat:0 %}
+                            {{ rounded_rating }} ★
+                        {% endwith %}
+                    </div>
+                {% else %}
+                    <div class="rating-number">New</div>
+                    <p class="muted">No ratings yet</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <h2>{{ total_reviews }} Customer Reviews</h2>
+                <p class="muted">
+                    Ratings are submitted by buyers after their orders.
+                </p>
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Customer Feedback</h2>
+
+        {% for review in seller_reviews %}
+
+            <div class="review-card">
+
+                <div class="review-top">
+                    <span class="buyer-name">
+                        {{ review.buyer.username }}
+                    </span>
+
+                    <span class="review-stars">
+                        {{ review.rating }} / 5 ★
+                    </span>
+                </div>
+
+                <p class="comment">
+                    {{ review.comment }}
+                </p>
+
+                <span class="date">
+                    {{ review.created_at|date:"d M Y" }}
+                </span>
+
+            </div>
+
+        {% empty %}
+
+            <p class="muted">
+                This seller hasn't received any reviews yet.
+            </p>
+
+        {% endfor %}
+
+    </div>
+
+    <a href="{% url 'home' %}" class="back-link">
+        ← Back to Home
+    </a>
+
+</div>
+
+</body>
+</html>

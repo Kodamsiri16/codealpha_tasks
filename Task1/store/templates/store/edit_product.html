@@ -1,0 +1,158 @@
+
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Product | ReLoop</title>
+
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}?v=7">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 35px 15px;
+            background: var(--cream, #F8F5EC);
+            font-family: Arial, sans-serif;
+            color: var(--text, #292D27);
+        }
+
+        .edit-box {
+            max-width: 650px;
+            margin: 20px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: var(--shadow, 0 8px 28px rgba(53,92,53,0.08));
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--dark-green, #355C35);
+            margin: 0 0 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: var(--muted, #777D70);
+            margin-bottom: 30px;
+        }
+
+        .edit-box form p {
+            margin-bottom: 20px;
+        }
+
+        .edit-box label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .edit-box input:not([type="checkbox"]),
+        .edit-box select,
+        .edit-box textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border, #E5E8DC);
+            border-radius: 8px;
+            font-size: 15px;
+            background: white;
+        }
+
+        .edit-box textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        .edit-box input:focus,
+        .edit-box select:focus,
+        .edit-box textarea:focus {
+            outline: none;
+            border-color: var(--dark-green, #355C35);
+        }
+
+        .errorlist {
+            color: #c0392b;
+            font-size: 13px;
+            padding-left: 20px;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            background: var(--dark-green, #355C35);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 22px;
+            color: var(--dark-green, #355C35);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 600px) {
+            .edit-box {
+                padding: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="edit-box">
+
+        <h1>Edit Product</h1>
+        <p class="subtitle">Update your product details on ReLoop.</p>
+
+        <form method="POST" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            {{ form.non_field_errors }}
+
+            {% for field in form %}
+                <p>
+                    {{ field.label_tag }}
+                    {{ field }}
+                    {% if field.help_text %}
+                        <small>{{ field.help_text }}</small>
+                    {% endif %}
+                    {{ field.errors }}
+                </p>
+            {% endfor %}
+
+            <button type="submit" class="submit-btn">
+                Update Product
+            </button>
+        </form>
+
+        <a href="{% url 'my_products' %}" class="back-link">
+            ← Back to My Listings
+        </a>
+
+    </div>
+
+</body>
+</html>

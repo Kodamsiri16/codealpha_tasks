@@ -1,0 +1,50 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | ReLoop</title>
+    <link rel="stylesheet" href="{% static 'store/css/style.css' %}?v=5">
+</head>
+<body class="auth-page">
+
+    <div class="auth-card">
+        <a href="{% url 'home' %}" class="auth-logo">ReLoop<span>.</span></a>
+
+        <div class="auth-heading">
+            <h1>Welcome Back!</h1>
+            <p>Login to continue your ReLoop journey.</p>
+        </div>
+
+        {% if form.errors %}
+            <div class="auth-error">
+                Incorrect username or password. Please try again.
+            </div>
+        {% endif %}
+
+        <form method="POST" class="auth-form">
+            {% csrf_token %}
+
+            <input type="hidden" name="next" value="{{ next }}">
+
+            <label for="{{ form.username.id_for_label }}">Username</label>
+            {{ form.username }}
+
+            <label for="{{ form.password.id_for_label }}">Password</label>
+            {{ form.password }}
+
+            <button type="submit" class="auth-submit">Login</button>
+        </form>
+
+        <p class="auth-footer">
+            New user?
+            <a href="{% url 'register' %}">Create an account</a>
+        </p>
+
+        <a href="{% url 'home' %}" class="auth-home">← Back to Home</a>
+    </div>
+
+</body>
+</html>

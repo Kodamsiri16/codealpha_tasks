@@ -1,0 +1,56 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Product - ReLoop</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f7f5;
+            padding: 30px;
+        }
+
+        .review-box {
+            max-width: 450px;
+            margin: 50px auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #174c3c;
+        }
+
+        button {
+            background: #174c3c;
+            color: white;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="review-box">
+
+    <h1>Review Product</h1>
+
+    <h3>{{ product.name }}</h3>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        {{ form.as_p }}
+
+        <button type="submit">Submit Review</button>
+    </form>
+
+</div>
+
+</body>
+</html>

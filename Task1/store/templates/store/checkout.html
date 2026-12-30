@@ -1,0 +1,215 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>ReLoop | Checkout</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Trebuchet MS', sans-serif;
+            background: #f7f5ef;
+            color: #344438;
+        }
+
+        header {
+            background: #e7eadf;
+            padding: 22px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h2 {
+            color: #174c3c;
+            font-family: Georgia, serif;
+            margin: 0;
+        }
+
+        header a {
+            text-decoration: none;
+            color: #526b55;
+            font-weight: bold;
+        }
+
+        .heading {
+            text-align: center;
+            padding: 35px 15px 15px;
+        }
+
+        .heading h1 {
+            font-family: Georgia, serif;
+            color: #174c3c;
+            font-size: 34px;
+            margin-bottom: 8px;
+        }
+
+        .heading p {
+            color: #71816c;
+        }
+
+        .checkout-container {
+            max-width: 850px;
+            margin: 25px auto 60px;
+            padding: 0 20px;
+        }
+
+        .checkout-card {
+            background: white;
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.05);
+        }
+
+        .checkout-card h2 {
+            color: #174c3c;
+            font-family: Georgia, serif;
+            margin-top: 0;
+        }
+
+        .product-item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 18px 0;
+            border-bottom: 1px solid #e7eadf;
+        }
+
+        .product-item h3 {
+            margin: 0 0 8px;
+            color: #344438;
+        }
+
+        .product-item p {
+            margin: 5px 0;
+            color: #71816c;
+        }
+
+        .price {
+            font-weight: bold;
+            color: #174c3c;
+            white-space: nowrap;
+        }
+
+        .total-section {
+            background: #f1f3eb;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 25px;
+        }
+
+        .total-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .total-row h3 {
+            margin: 0;
+            color: #174c3c;
+        }
+
+        .total-amount {
+            font-size: 25px;
+            font-weight: bold;
+            color: #174c3c;
+        }
+
+        .place-order {
+            width: 100%;
+            padding: 15px;
+            margin-top: 25px;
+            border: none;
+            border-radius: 8px;
+            background: #174c3c;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .place-order:hover {
+            background: #236b52;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 20px;
+            color: #71816c;
+            text-decoration: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #71816c;
+        }
+
+        @media (max-width: 600px) {
+            .heading h1 {
+                font-size: 27px;
+            }
+
+            .checkout-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h2>ReLoop 🌿</h2>
+    <a href="{% url 'home' %}">Continue Shopping</a>
+</header>
+
+<div class="heading">
+    <h1>Complete Your Order</h1>
+    <p>Almost yours! Review your selected finds below.</p>
+</div>
+
+<div class="checkout-container">
+
+    <div class="checkout-card">
+
+        <h2>Order Summary</h2>
+
+        {% for item in products %}
+
+        <div class="product-item">
+
+            <div>
+                <h3>{{ item.product.name }}</h3>
+                <p>Quantity: {{ item.quantity }}</p>
+                <p>Price: ₹{{ item.product.price }}</p>
+            </div>
+
+            <div class="price">
+                ₹{{ item.subtotal }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="total-section">
+
+            <div class="total-row">
+                <h3>Total Amount</h3>
+                <span class="total-amount">₹{{ total }}</span>
+            </div>
+
+        </div>
+        <form method="POST">
+    {% csrf_token %}
+
+    <button type="submit" class="place-order">
+        Place Order →
+    </button>
+</form>
