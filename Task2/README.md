@@ -1,4 +1,4 @@
-🚀 SkillLoop – Student Community Platform
+﻿ðŸš€ SkillLoop â€“ Student Community Platform
 
 
 
@@ -14,15 +14,15 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-────────────────────────
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
-✨ KEY FEATURES
+âœ¨ KEY FEATURES
 
 
 
-🔐 User Authentication
+ðŸ” User Authentication
 
 
 
@@ -36,7 +36,7 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-🏠 Home Dashboard
+ðŸ  Home Dashboard
 
 
 
@@ -50,7 +50,7 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-🔍 Explore and Connect
+ðŸ” Explore and Connect
 
 
 
@@ -64,7 +64,7 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-❤️ Likes and Comments
+â¤ï¸ Likes and Comments
 
 
 
@@ -78,7 +78,7 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-💬 Messaging and Chat
+ðŸ’¬ Messaging and Chat
 
 
 
@@ -92,7 +92,7 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-🔖 Saved Posts
+ðŸ”– Saved Posts
 
 
 
@@ -104,7 +104,7 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-🔔 Notifications
+ðŸ”” Notifications
 
 
 
@@ -116,7 +116,7 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-🛡️ Privacy and Safety
+ðŸ›¡ï¸ Privacy and Safety
 
 
 
@@ -130,89 +130,89 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-────────────────────────
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
-🛠️ TECHNOLOGIES USED
+ðŸ› ï¸ TECHNOLOGIES USED
 
 
 
-\- Python – Backend programming language.
+\- Python â€“ Backend programming language.
 
-\- Django – Web framework.
+\- Django â€“ Web framework.
 
-\- HTML – Frontend structure.
+\- HTML â€“ Frontend structure.
 
-\- CSS – Styling and responsive design.
+\- CSS â€“ Styling and responsive design.
 
-\- JavaScript – Interactive functionality.
+\- JavaScript â€“ Interactive functionality.
 
-\- PostgreSQL – Database management.
+\- PostgreSQL â€“ Database management.
 
-\- Cloudinary – Media and image storage.
+\- Cloudinary â€“ Media and image storage.
 
-\- Render – Deployment platform.
-
-
-
-────────────────────────
+\- Render â€“ Deployment platform.
 
 
 
-🖥️ PROJECT SCREENSHOTS
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
-🏠 Home Page
+ðŸ–¥ï¸ PROJECT SCREENSHOTS
 
 
 
-!\[Home Page](screenshots/Home%20Page.png)
+ðŸ  Home Page
 
 
 
-🔍 Explore Page
+![Home Page](screenshots/Home%20Page.png)
 
 
 
-!\[Explore Page](screenshots/Explore%20Page.png)
+ðŸ” Explore Page
 
 
 
-💬 Message Page
+![Explore Page](screenshots/Explore%20Page.png)
 
 
 
-!\[Message Page](screenshots/Message%20Page.png)
+ðŸ’¬ Message Page
 
 
 
-👤 My Profile
+![Message Page](screenshots/Message%20Page.png)
 
 
 
-!\[My Profile](screenshots/My%20Profile%20Page.png)
+ðŸ‘¤ My Profile
 
 
 
-🔔 Notifications
+![My Profile](screenshots/My%20Profile%20Page.png)
 
 
 
-!\[Notifications](screenshots/Notification%20Page.png)
+ðŸ”” Notifications
 
 
 
-────────────────────────
+![Notifications](screenshots/Notification%20Page.png)
 
 
 
-⚙️ INSTALLATION AND SETUP
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
-📌 Prerequisites
+âš™ï¸ INSTALLATION AND SETUP
+
+
+
+ðŸ“Œ Prerequisites
 
 
 
@@ -226,7 +226,7 @@ It provides a platform for students to explore posts, interact with others, shar
 
 
 
-1️⃣ Clone the Repository
+1ï¸âƒ£ Clone the Repository
 
 
 
@@ -238,7 +238,7 @@ git clone https://github.com/Kodamsiri16/codealpha\_tasks.git
 
 
 
-2️⃣ Navigate to Task2
+2ï¸âƒ£ Navigate to Task2
 
 
 
@@ -250,7 +250,7 @@ cd codealpha\_tasks/Task2
 
 
 
-3️⃣ Create a Virtual Environment
+3ï¸âƒ£ Create a Virtual Environment
 
 
 
@@ -262,7 +262,7 @@ python -m venv venv
 
 
 
-4️⃣ Activate the Virtual Environment
+4ï¸âƒ£ Activate the Virtual Environment
 
 
 
@@ -278,7 +278,7 @@ Windows PowerShell:
 
 
 
-5️⃣ Install Dependencies
+5ï¸âƒ£ Install Dependencies
 
 
 
@@ -290,7 +290,7 @@ pip install -r requirements.txt
 
 
 
-6️⃣ Configure Database and Environment Settings
+6ï¸âƒ£ Configure Database and Environment Settings
 
 
 
@@ -298,7 +298,7 @@ Configure the PostgreSQL database and Cloudinary credentials in the Django proje
 
 
 
-7️⃣ Apply Database Migrations
+7ï¸âƒ£ Apply Database Migrations
 
 
 
@@ -310,7 +310,7 @@ python manage.py migrate
 
 
 
-8️⃣ Start the Development Server
+8ï¸âƒ£ Start the Development Server
 
 
 
@@ -334,11 +334,11 @@ http://127.0.0.1:8000/
 
 
 
-────────────────────────
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
-☁️ DEPLOYMENT
+â˜ï¸ DEPLOYMENT
 
 
 
@@ -354,7 +354,7 @@ Media Storage: Cloudinary
 
 
 
-🌐 LIVE WEBSITE
+ðŸŒ LIVE WEBSITE
 
 
 
@@ -362,19 +362,19 @@ https://skillloop-1v1n.onrender.com
 
 
 
-────────────────────────
+â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 
 
-🎓 INTERNSHIP PROJECT
+ðŸŽ“ INTERNSHIP PROJECT
 
 
 
-CodeAlpha Internship – Task 2
+CodeAlpha Internship â€“ Task 2
 
 
 
-Project Name: SkillLoop – Student Community Platform
+Project Name: SkillLoop â€“ Student Community Platform
 
 
 
@@ -382,5 +382,6 @@ Learn Together. Grow Together.
 
 
 
-🚀 Connecting students through knowledge, collaboration, and community!
+ðŸš€ Connecting students through knowledge, collaboration, and community!
+
 
