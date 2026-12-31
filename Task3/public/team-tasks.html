@@ -1,0 +1,1027 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Team Tasks | FixTogether</title>
+<link rel="stylesheet" href="/css/style.css">
+
+<style>
+.comment-section {
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #E2D2B4;
+}
+.comment-toggle {
+    background: #354b3d;
+    color: white;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+.comment-content { margin-top: 14px; }
+.comment-item {
+    background: #f7f5ef;
+    border: 1px solid #e7eadf;
+    border-radius: 8px;
+    padding: 11px;
+    margin-bottom: 9px;
+}
+.comment-author { font-weight: bold; color: #354b3d; }
+.comment-date { font-size: 12px; color: #777; margin-top: 4px; }
+.comment-message {
+    margin-top: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+.comment-input {
+    width: 100%;
+    min-height: 75px;
+    padding: 10px;
+    margin-top: 10px;
+    border: 1px solid #d6d0c3;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-family: inherit;
+    resize: vertical;
+}
+.comment-submit {
+    margin-top: 9px;
+    background: #71816c;
+    color: white;
+    border: none;
+    padding: 9px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+}
+.comment-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+.comment-empty { color: #777; font-size: 14px; padding: 8px 0; }
+.comment-error { color: #b42318; font-size: 13px; margin-top: 7px; }
+
+.deadline-panel {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid #d8c7a7;
+    border-radius: 9px;
+    background: #fff9ed;
+}
+.deadline-panel h4 { margin: 0 0 10px; color: #354b3d; }
+.deadline-panel p { margin: 7px 0; }
+.deadline-panel textarea,
+.deadline-panel input,
+.deadline-panel select {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px;
+    margin-top: 8px;
+    border: 1px solid #d6d0c3;
+    border-radius: 7px;
+    font-family: inherit;
+}
+.deadline-panel textarea { min-height: 75px; resize: vertical; }
+.deadline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+.deadline-actions button {
+    border: none;
+    border-radius: 7px;
+    padding: 9px 14px;
+    cursor: pointer;
+    color: white;
+}
+.reason-submit { background: #71816c; }
+.extend-button { background: #526b83; }
+.reassign-button { background: #9a6b36; }
+.reject-button { background: #a94442; }
+.deadline-message { margin-top: 8px; font-size: 13px; }
+.deadline-history-item {
+    padding: 9px;
+    margin-top: 8px;
+    border-radius: 7px;
+    background: #f7f5ef;
+    border: 1px solid #e7eadf;
+}
+</style>
+</head>
+
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="logo">FixTogether</div>
+    <nav class="nav">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/my-projects.html">My Projects</a>
+        <a href="/kanban.html">Kanban Board</a>
+        <a href="/project-insights.html">Project Insights</a>
+        <a href="/team-tasks.html" class="active">Team Tasks</a>
+        <a href="/tasks.html">Tasks</a>
+        <a href="/notifications.html">Notifications</a>
+        <a href="/my-profile.html">My Profile</a>
+        <a href="/create-project.html">+ Create Project</a>
+        <a href="/manage-project.html">Manage Project</a>
+    </nav>
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main>
+    <div class="topbar">
+        <h1>Team Tasks</h1>
+        <div class="profile" id="profileName">Welcome!</div>
+    </div>
+
+    <div class="welcome">
+        <h2>Work together. Achieve together.</h2>
+        <p>View tasks assigned to every member across your projects.</p>
+    </div>
+
+    <div class="card">
+        <input type="text" id="searchTask" placeholder="Search tasks or members...">
+
+        <select id="statusFilter">
+            <option value="All">All Statuses</option>
+            <option value="To Do">To Do</option>
+            <option value="In Progress">In Progress</option>
+            <option value="Completed">Completed</option>
+            <option value="Overdue">Overdue</option>
+        </select>
+
+        <div id="taskList" class="empty">Loading team tasks...</div>
+    </div>
+</main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+"use strict";
+
+const token = localStorage.getItem("token");
+const savedUser = localStorage.getItem("user");
+
+if (!token || !savedUser) {
+    window.location.href = "/login.html";
+}
+
+let currentUser;
+
+try {
+    currentUser = JSON.parse(savedUser);
+
+    if (!currentUser || !(currentUser._id || currentUser.id)) {
+        throw new Error("Invalid user");
+    }
+} catch (error) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+const currentUserId = String(currentUser._id || currentUser.id);
+
+document.getElementById("profileName").textContent =
+    "Welcome, " + (currentUser.name || "User");
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+function getId(value) {
+    if (!value) return null;
+
+    return typeof value === "object"
+        ? String(value._id || value.id || "")
+        : String(value);
+}
+
+let allTasks = [];
+let allProjects = [];
+let isLoading = false;
+let refreshPending = false;
+let refreshTimer = null;
+
+const expandedCommentTasks = new Set();
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            ...(options.headers || {}),
+            Authorization: "Bearer " + token
+        }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Request failed.");
+    }
+
+    return result;
+}
+
+
+// LOAD PROJECTS AND TASKS
+
+async function loadTeamTasks() {
+    if (isLoading) {
+        refreshPending = true;
+        return;
+    }
+
+    isLoading = true;
+
+    const list = document.getElementById("taskList");
+
+    try {
+        const projectResult = await apiRequest("/api/projects");
+        const projects = projectResult.projects || [];
+
+        const detailedProjects = await Promise.all(
+            projects.map(async project => {
+                const projectId = getId(project);
+
+                try {
+                    const detailResult = await apiRequest(
+                        `/api/projects/${projectId}`
+                    );
+
+                    return detailResult.project || detailResult.data || project;
+                } catch (error) {
+                    return project;
+                }
+            })
+        );
+
+        allProjects = detailedProjects;
+
+        const responses = await Promise.all(
+            detailedProjects.map(async project => {
+                const projectId = getId(project);
+
+                try {
+                    const result = await apiRequest(
+                        `/api/tasks/project/${projectId}`
+                    );
+
+                    return (result.tasks || []).map(task => ({
+                        ...task,
+                        projectName: project.name,
+                        projectData: project
+                    }));
+                } catch (error) {
+                    console.error("Project task loading error:", error);
+                    return [];
+                }
+            })
+        );
+
+        allTasks = responses.flat();
+        renderTasks();
+
+    } catch (error) {
+        console.error("Team tasks error:", error);
+        list.textContent = error.message || "Unable to load team tasks.";
+    } finally {
+        isLoading = false;
+
+        if (refreshPending) {
+            refreshPending = false;
+            loadTeamTasks();
+        }
+    }
+}
+
+
+// GET PROJECT MEMBERS
+
+function getProjectMembers(project) {
+    const members = project?.members || [];
+
+    return members.map(member => {
+        const user = member.user || member;
+
+        return {
+            id: getId(user),
+            name: user.name || user.email || "Project Member",
+            role: member.role || user.role || "Member"
+        };
+    }).filter(member => member.id);
+}
+
+
+// STATUS UPDATE
+
+async function updateTaskStatus(task, newStatus, select) {
+    const oldStatus = task.status;
+    select.disabled = true;
+
+    try {
+        await apiRequest(`/api/tasks/${task._id}/status`, {
+            method: "PATCH",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: newStatus })
+        });
+
+        task.status = newStatus;
+        renderTasks();
+        scheduleTaskRefresh();
+
+    } catch (error) {
+        alert(error.message);
+        select.value = oldStatus;
+        select.disabled = false;
+    }
+}
+
+
+// SUBMIT DEADLINE REASON
+
+async function submitDeadlineReason(taskId, textarea, button, messageBox) {
+    const reason = textarea.value.trim();
+
+    if (!reason) {
+        messageBox.textContent = "Please enter your reason.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Submitting...";
+    messageBox.textContent = "";
+
+    try {
+        const result = await apiRequest(
+            `/api/tasks/${taskId}/deadline-reason`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ reason })
+            }
+        );
+
+        messageBox.textContent =
+            result.message || "Reason submitted successfully.";
+
+        textarea.value = "";
+        scheduleTaskRefresh();
+
+    } catch (error) {
+        messageBox.textContent = error.message;
+    } finally {
+        button.disabled = false;
+        button.textContent = "Submit Reason";
+    }
+}
+
+
+// REVIEW DEADLINE REASON
+
+async function reviewDeadlineReason(task, action, panel) {
+    const messageBox = panel.querySelector(".deadline-message");
+    const reviewMessage = panel.querySelector(".review-message")?.value.trim() || "";
+
+    const body = {
+        action,
+        reviewMessage
+    };
+
+    if (action === "extend") {
+        const dateInput = panel.querySelector(".new-deadline");
+        const newDueDate = dateInput?.value;
+
+        if (!newDueDate) {
+            messageBox.textContent = "Please select a new deadline.";
+            return;
+        }
+
+        if (new Date(newDueDate + "T23:59:59") <= new Date()) {
+            messageBox.textContent = "Choose a future deadline.";
+            return;
+        }
+
+        body.newDueDate = new Date(newDueDate + "T23:59:59").toISOString();
+    }
+
+    if (action === "reassign") {
+        const memberSelect = panel.querySelector(".new-assignee");
+        const newMemberId = memberSelect?.value;
+
+        if (!newMemberId) {
+            messageBox.textContent = "Please choose another project member.";
+            return;
+        }
+
+        body.newMemberId = newMemberId;
+    }
+
+    const button = panel.querySelector(`[data-review-action="${action}"]`);
+
+    if (button) {
+        button.disabled = true;
+        button.textContent = "Please wait...";
+    }
+
+    try {
+        const result = await apiRequest(
+            `/api/tasks/${task._id}/deadline-review`,
+            {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body)
+            }
+        );
+
+        alert(result.message || "Deadline review completed.");
+        scheduleTaskRefresh();
+
+    } catch (error) {
+        messageBox.textContent = error.message;
+
+        if (button) {
+            button.disabled = false;
+            button.textContent =
+                action === "extend" ? "Extend Deadline" :
+                action === "reassign" ? "Reassign Task" :
+                "Reject Reason";
+        }
+    }
+}
+
+
+// DEADLINE SECTION
+
+function createDeadlinePanel(task, isMine) {
+    const panel = document.createElement("div");
+    panel.className = "deadline-panel";
+
+    const project = task.projectData || {};
+    const myMembership = (project.members || []).find(
+        member => getId(member.user || member) === currentUserId
+    );
+
+    const role = myMembership?.role || "Member";
+    const isOwner = role === "Owner";
+    const isManager = role === "Manager";
+
+    const canExtend = isOwner ||
+        (isManager && project.allowManagerToExtendDeadlines === true);
+
+    const canReassign = isOwner ||
+        (isManager && project.allowManagerToReassignTasks === true);
+
+    const reasons = task.deadlineReasons || [];
+    const pendingReason = [...reasons].reverse().find(
+        reason => reason.reviewStatus === "Pending"
+    );
+
+    const messageBox = document.createElement("div");
+    messageBox.className = "deadline-message";
+    panel.appendChild(messageBox);
+
+    // ASSIGNED MEMBER SUBMITS A REASON
+
+    if (isMine && task.status === "Overdue" && !pendingReason) {
+        const heading = document.createElement("h4");
+        heading.textContent = "Task is Overdue";
+        panel.appendChild(heading);
+
+        const description = document.createElement("p");
+        description.textContent =
+            "Please explain why you could not complete this task.";
+        panel.appendChild(description);
+
+        const textarea = document.createElement("textarea");
+        textarea.placeholder = "Enter your reason...";
+        textarea.maxLength = 2000;
+        panel.appendChild(textarea);
+
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "reason-submit";
+        button.textContent = "Submit Reason";
+
+        button.addEventListener("click", () => {
+            submitDeadlineReason(task._id, textarea, button, messageBox);
+        });
+
+        const actions = document.createElement("div");
+        actions.className = "deadline-actions";
+        actions.appendChild(button);
+        panel.appendChild(actions);
+    }
+
+    // SHOW PENDING REASON TO OWNER / PERMITTED MANAGER
+
+    if (pendingReason && (isOwner || isManager)) {
+        const heading = document.createElement("h4");
+        heading.textContent = "Deadline Reason - Review Required";
+        panel.appendChild(heading);
+
+        const reasonText = document.createElement("p");
+        reasonText.textContent = "Member's reason: " + pendingReason.reason;
+        panel.appendChild(reasonText);
+
+        const submitted = document.createElement("p");
+        submitted.textContent =
+            "Submitted: " +
+            (pendingReason.submittedAt
+                ? new Date(pendingReason.submittedAt).toLocaleString()
+                : "Date unavailable");
+        panel.appendChild(submitted);
+
+        const reviewTextarea = document.createElement("textarea");
+        reviewTextarea.className = "review-message";
+        reviewTextarea.placeholder = "Optional review message...";
+        panel.appendChild(reviewTextarea);
+
+        if (canExtend) {
+            const dateInput = document.createElement("input");
+            dateInput.type = "date";
+            dateInput.className = "new-deadline";
+            dateInput.min = new Date().toISOString().split("T")[0];
+            panel.appendChild(dateInput);
+        }
+
+        if (canReassign) {
+            const memberSelect = document.createElement("select");
+            memberSelect.className = "new-assignee";
+
+            const firstOption = document.createElement("option");
+            firstOption.value = "";
+            firstOption.textContent = "Choose another project member";
+            memberSelect.appendChild(firstOption);
+
+            getProjectMembers(project).forEach(member => {
+                if (member.id === getId(task.assignedTo)) return;
+
+                const option = document.createElement("option");
+                option.value = member.id;
+                option.textContent = member.name;
+                memberSelect.appendChild(option);
+            });
+
+            panel.appendChild(memberSelect);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "deadline-actions";
+
+        if (canExtend) {
+            const extendButton = document.createElement("button");
+            extendButton.type = "button";
+            extendButton.className = "extend-button";
+            extendButton.dataset.reviewAction = "extend";
+            extendButton.textContent = "Extend Deadline";
+            extendButton.addEventListener("click", () => {
+                reviewDeadlineReason(task, "extend", panel);
+            });
+            actions.appendChild(extendButton);
+        }
+
+        if (canReassign) {
+            const reassignButton = document.createElement("button");
+            reassignButton.type = "button";
+            reassignButton.className = "reassign-button";
+            reassignButton.dataset.reviewAction = "reassign";
+            reassignButton.textContent = "Reassign Task";
+            reassignButton.addEventListener("click", () => {
+                reviewDeadlineReason(task, "reassign", panel);
+            });
+            actions.appendChild(reassignButton);
+        }
+
+        const rejectButton = document.createElement("button");
+        rejectButton.type = "button";
+        rejectButton.className = "reject-button";
+        rejectButton.dataset.reviewAction = "reject";
+        rejectButton.textContent = "Reject Reason";
+        rejectButton.addEventListener("click", () => {
+            if (!confirm("Are you sure you want to reject this reason?")) return;
+            reviewDeadlineReason(task, "reject", panel);
+        });
+        actions.appendChild(rejectButton);
+
+        panel.appendChild(actions);
+    }
+
+    // SHOW CURRENT REASON STATUS / HISTORY
+
+    if (reasons.length) {
+        const historyHeading = document.createElement("h4");
+        historyHeading.style.marginTop = "16px";
+        historyHeading.textContent = "Deadline Reason History";
+        panel.appendChild(historyHeading);
+
+        reasons.forEach(reason => {
+            const item = document.createElement("div");
+            item.className = "deadline-history-item";
+
+            const reasonLine = document.createElement("p");
+            reasonLine.textContent = reason.reason;
+
+            const statusLine = document.createElement("p");
+            statusLine.textContent =
+                "Review Status: " + reason.reviewStatus;
+
+            item.append(reasonLine, statusLine);
+
+            if (reason.reviewMessage) {
+                const reviewLine = document.createElement("p");
+                reviewLine.textContent =
+                    "Review Message: " + reason.reviewMessage;
+                item.appendChild(reviewLine);
+            }
+
+            panel.appendChild(item);
+        });
+    }
+
+    return panel;
+}
+
+
+// LOAD COMMENTS
+
+async function loadComments(taskId, commentList) {
+    commentList.textContent = "Loading comments...";
+
+    try {
+        const result = await apiRequest(
+            `/api/tasks/${taskId}/comments`
+        );
+
+        renderComments(result.comments || [], commentList);
+    } catch (error) {
+        console.error("Comments error:", error);
+        commentList.textContent = error.message || "Unable to load comments.";
+    }
+}
+
+function renderComments(comments, commentList) {
+    commentList.innerHTML = "";
+
+    if (!comments.length) {
+        const empty = document.createElement("p");
+        empty.className = "comment-empty";
+        empty.textContent = "No comments yet. Start the conversation!";
+        commentList.appendChild(empty);
+        return;
+    }
+
+    comments.forEach(comment => {
+        const item = document.createElement("div");
+        item.className = "comment-item";
+
+        const author = document.createElement("div");
+        author.className = "comment-author";
+        author.textContent = comment.user?.name || "Unknown User";
+
+        const date = document.createElement("div");
+        date.className = "comment-date";
+
+        if (comment.createdAt) {
+            date.textContent = new Date(comment.createdAt).toLocaleString();
+        }
+
+        const message = document.createElement("div");
+        message.className = "comment-message";
+        message.textContent = comment.message || "";
+
+        item.append(author, date, message);
+        commentList.appendChild(item);
+    });
+}
+
+
+// POST COMMENT
+
+async function submitComment(
+    taskId,
+    textarea,
+    button,
+    commentList,
+    errorBox,
+    commentContent
+) {
+    const message = textarea.value.trim();
+
+    if (!message) {
+        errorBox.textContent = "Please enter a comment.";
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Posting...";
+    errorBox.textContent = "";
+
+    try {
+        await apiRequest(`/api/tasks/${taskId}/comments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ message })
+        });
+
+        textarea.value = "";
+        expandedCommentTasks.add(String(taskId));
+        commentContent.style.display = "block";
+
+        await loadComments(taskId, commentList);
+        textarea.focus();
+
+    } catch (error) {
+        console.error("Post comment error:", error);
+        errorBox.textContent = error.message || "Unable to post comment.";
+    } finally {
+        button.disabled = false;
+        button.textContent = "Post Comment";
+    }
+}
+
+
+// RENDER TASKS
+
+function renderTasks() {
+    const list = document.getElementById("taskList");
+
+    const search = document.getElementById("searchTask")
+        .value.toLowerCase().trim();
+
+    const statusFilter = document.getElementById("statusFilter").value;
+
+    const filtered = allTasks.filter(task => {
+        const assignedName = task.assignedTo?.name || "";
+        const title = (task.title || "").toLowerCase();
+
+        const matchesSearch =
+            title.includes(search) ||
+            assignedName.toLowerCase().includes(search);
+
+        const matchesStatus =
+            statusFilter === "All" || task.status === statusFilter;
+
+        return matchesSearch && matchesStatus;
+    });
+
+    filtered.sort((a, b) => {
+        const aMine = getId(a.assignedTo) === currentUserId;
+        const bMine = getId(b.assignedTo) === currentUserId;
+
+        if (aMine && !bMine) return -1;
+        if (!aMine && bMine) return 1;
+
+        return 0;
+    });
+
+    list.innerHTML = "";
+
+    if (!filtered.length) {
+        list.textContent = "No matching team tasks found.";
+        return;
+    }
+
+    filtered.forEach(task => {
+        const isMine = getId(task.assignedTo) === currentUserId;
+        const taskId = String(task._id);
+
+        const card = document.createElement("div");
+        card.style.padding = "15px";
+        card.style.marginTop = "12px";
+        card.style.border = isMine
+            ? "2px solid #B49A70"
+            : "1px solid #E2D2B4";
+        card.style.borderRadius = "10px";
+        card.style.background = isMine ? "#F8F1E5" : "#FFFCF6";
+
+        const title = document.createElement("h3");
+        title.textContent = task.title;
+
+        const project = document.createElement("p");
+        project.textContent = "Project: " + (task.projectName || "Project");
+
+        const assignee = document.createElement("p");
+        assignee.textContent =
+            "Assigned To: " + (task.assignedTo?.name || "Unknown");
+
+        if (isMine) {
+            const badge = document.createElement("strong");
+            badge.textContent = "YOUR TASK";
+            badge.className = "my-task-label";
+            card.appendChild(badge);
+        }
+
+        card.append(title, project, assignee);
+
+        if (task.dueDate) {
+            const deadline = document.createElement("p");
+            deadline.textContent =
+                "Deadline: " +
+                new Date(task.dueDate).toLocaleDateString();
+            card.appendChild(deadline);
+        }
+
+        // TASK STATUS
+
+        if (isMine) {
+            const statusLabel = document.createElement("p");
+            statusLabel.textContent = "Update Task Status:";
+            card.appendChild(statusLabel);
+
+            const statusSelect = document.createElement("select");
+
+            ["To Do", "In Progress", "Completed"].forEach(status => {
+                const option = document.createElement("option");
+                option.value = status;
+                option.textContent = status;
+                statusSelect.appendChild(option);
+            });
+
+            if (task.status === "Overdue") {
+                const overdueOption = document.createElement("option");
+                overdueOption.value = "Overdue";
+                overdueOption.textContent = "Overdue";
+                overdueOption.disabled = true;
+                statusSelect.appendChild(overdueOption);
+            }
+
+            statusSelect.value = task.status || "To Do";
+
+            statusSelect.addEventListener("change", function() {
+                updateTaskStatus(task, this.value, this);
+            });
+
+            card.appendChild(statusSelect);
+        } else {
+            const status = document.createElement("p");
+            status.textContent = "Status: " + task.status;
+            card.appendChild(status);
+        }
+
+        // DEADLINE REASON AND REVIEW OPTIONS
+
+        if (task.status === "Overdue" || (task.deadlineReasons || []).length) {
+            card.appendChild(createDeadlinePanel(task, isMine));
+        }
+
+        // COMMENTS
+
+        const commentSection = document.createElement("div");
+        commentSection.className = "comment-section";
+        commentSection.dataset.taskId = taskId;
+
+        const commentToggle = document.createElement("button");
+        commentToggle.type = "button";
+        commentToggle.className = "comment-toggle";
+        commentToggle.textContent = "View / Add Comments";
+
+        const commentContent = document.createElement("div");
+        commentContent.className = "comment-content";
+
+        const isCommentOpen = expandedCommentTasks.has(taskId);
+        commentContent.style.display = isCommentOpen ? "block" : "none";
+
+        const commentList = document.createElement("div");
+        commentList.className = "comment-list";
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "comment-input";
+        textarea.placeholder = "Write your comment here...";
+        textarea.maxLength = 2000;
+
+        const errorBox = document.createElement("div");
+        errorBox.className = "comment-error";
+
+        const submitButton = document.createElement("button");
+        submitButton.type = "button";
+        submitButton.className = "comment-submit";
+        submitButton.textContent = "Post Comment";
+
+        let commentsLoaded = false;
+
+        commentToggle.addEventListener("click", async function() {
+            const isHidden = commentContent.style.display === "none";
+
+            commentContent.style.display = isHidden ? "block" : "none";
+
+            if (isHidden) {
+                expandedCommentTasks.add(taskId);
+
+                if (!commentsLoaded) {
+                    commentsLoaded = true;
+                    await loadComments(task._id, commentList);
+                }
+            } else {
+                expandedCommentTasks.delete(taskId);
+            }
+        });
+
+        submitButton.addEventListener("click", function() {
+            submitComment(
+                task._id,
+                textarea,
+                submitButton,
+                commentList,
+                errorBox,
+                commentContent
+            );
+        });
+
+        commentContent.append(
+            commentList,
+            textarea,
+            errorBox,
+            submitButton
+        );
+
+        commentSection.append(commentToggle, commentContent);
+        card.appendChild(commentSection);
+        list.appendChild(card);
+
+        if (isCommentOpen) {
+            commentsLoaded = true;
+            loadComments(task._id, commentList);
+        }
+    });
+}
+
+
+// REAL-TIME REFRESH
+
+function scheduleTaskRefresh() {
+    clearTimeout(refreshTimer);
+
+    refreshTimer = setTimeout(() => {
+        loadTeamTasks();
+    }, 350);
+}
+
+
+// SEARCH AND FILTER
+
+document.getElementById("searchTask")
+    .addEventListener("input", renderTasks);
+
+document.getElementById("statusFilter")
+    .addEventListener("change", renderTasks);
+
+
+// SOCKET EVENTS
+
+window.addEventListener("fixtogether:connected", scheduleTaskRefresh);
+
+[
+    "fixtogether:task-updated",
+    "fixtogether:task-created",
+    "fixtogether:task-deleted",
+    "fixtogether:project-updated",
+    "fixtogether:project-removed",
+    "fixtogether:deadline-updated",
+    "fixtogether:activity-new",
+    "fixtogether:realtime-update"
+].forEach(eventName => {
+    window.addEventListener(eventName, scheduleTaskRefresh);
+});
+
+window.addEventListener("fixtogether:comment-new", function(event) {
+    const data = event.detail || {};
+
+    const commentTaskId = getId(
+        data.task ||
+        data.taskId ||
+        data.comment?.task ||
+        data.comment?.taskId
+    );
+
+    if (!commentTaskId) return;
+
+    const taskId = String(commentTaskId);
+
+    if (!expandedCommentTasks.has(taskId)) return;
+
+    const commentSection = Array.from(
+        document.querySelectorAll(".comment-section")
+    ).find(section => section.dataset.taskId === taskId);
+
+    if (!commentSection) return;
+
+    const commentList = commentSection.querySelector(".comment-list");
+
+    if (commentList) {
+        loadComments(taskId, commentList);
+    }
+});
+
+
+// INITIAL LOAD
+
+loadTeamTasks();
+
+</script>
+</body>
+</html>

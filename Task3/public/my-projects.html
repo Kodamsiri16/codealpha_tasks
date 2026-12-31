@@ -1,0 +1,452 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Projects | FixTogether</title>
+<link rel="stylesheet" href="/css/style.css">
+
+<style>
+.project-card {
+    padding: 20px;
+    margin-top: 16px;
+    border: 1px solid #E2D2B4;
+    border-radius: 12px;
+    background: #FFFCF6;
+}
+
+.project-card h3 {
+    margin-top: 0;
+    margin-bottom: 10px;
+}
+
+.project-card p {
+    margin: 8px 0;
+}
+
+.project-status {
+    display: inline-block;
+    padding: 5px 11px;
+    border-radius: 20px;
+    background: #e8eee4;
+    color: #354b3d;
+    font-size: 13px;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+.project-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 15px;
+}
+
+.project-delete-button {
+    border: none;
+    background: #a83232;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+.project-delete-button:hover {
+    background: #852424;
+}
+
+.project-delete-button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.project-message {
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+.project-message.success {
+    color: #287443;
+}
+
+.project-message.error {
+    color: #b3261e;
+}
+
+.project-view-button {
+    display: inline-block;
+    text-decoration: none;
+    background: #354b3d;
+    color: white;
+    padding: 10px 16px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.project-view-button:hover {
+    background: #24372c;
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">FixTogether</div>
+
+    <nav class="nav">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/my-projects.html" class="active">My Projects</a>
+        <a href="/kanban.html">Kanban Board</a>
+        <a href="/project-insights.html">Project Insights</a>
+        <a href="/team-tasks.html">Team Tasks</a>
+        <a href="/tasks.html">Tasks</a>
+        <a href="/notifications.html">Notifications</a>
+        <a href="/my-profile.html">My Profile</a>
+        <a href="/create-project.html">+ Create Project</a>
+        <a href="/manage-project.html">Manage Project</a>
+    </nav>
+
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main>
+
+    <div class="topbar">
+        <h1>My Projects</h1>
+        <div class="profile" id="profileName">Welcome!</div>
+    </div>
+
+    <div class="welcome">
+        <h2>Your Workspace</h2>
+        <p>All projects you own or are part of.</p>
+    </div>
+
+    <div class="card">
+        <div id="projectList" class="empty">
+            Loading projects...
+        </div>
+    </div>
+
+</main>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+const token = localStorage.getItem("token");
+const savedUser = localStorage.getItem("user");
+
+if (!token || !savedUser) {
+    window.location.href = "/login.html";
+}
+
+let currentUser;
+
+try {
+    currentUser = JSON.parse(savedUser);
+
+    if (!currentUser || !(currentUser._id || currentUser.id)) {
+        throw new Error("Invalid user");
+    }
+
+} catch (error) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+document.getElementById("profileName").textContent =
+    "Welcome, " + currentUser.name;
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+function getId(value) {
+    if (!value) return null;
+
+    return typeof value === "object"
+        ? value._id || value.id
+        : value;
+}
+
+function getRole(project) {
+    const userId = currentUser._id || currentUser.id;
+
+    if (String(getId(project.owner)) === String(userId)) {
+        return "Owner";
+    }
+
+    const member = (project.members || []).find(item =>
+        String(getId(item.user)) === String(userId)
+    );
+
+    return member ? member.role : "Member";
+}
+
+let isLoading = false;
+let refreshPending = false;
+let refreshTimer = null;
+
+async function loadProjects() {
+
+    if (isLoading) {
+        refreshPending = true;
+        return;
+    }
+
+    isLoading = true;
+
+    const list = document.getElementById("projectList");
+
+    try {
+
+        const response = await fetch("/api/projects", {
+            headers: {
+                Authorization: "Bearer " + token
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Unable to load projects."
+            );
+        }
+
+        const projects = result.projects || [];
+
+        list.innerHTML = "";
+
+        if (!projects.length) {
+            list.textContent =
+                "No projects found. Create your first project!";
+            return;
+        }
+
+        projects.forEach(project => {
+
+            const card = document.createElement("div");
+            card.className = "project-card";
+
+            const name = document.createElement("h3");
+            name.textContent = project.name;
+
+            const description = document.createElement("p");
+            description.textContent =
+                project.description || "No description";
+
+            const category = document.createElement("p");
+            category.textContent =
+                "Category: " + (project.category || "General");
+
+            const role = document.createElement("p");
+            role.textContent = "My Role: " + getRole(project);
+
+            const deadline = document.createElement("p");
+            deadline.textContent = project.deadline
+                ? "Deadline: " +
+                    new Date(project.deadline).toLocaleDateString()
+                : "No deadline";
+
+            const status = document.createElement("span");
+            status.className = "project-status";
+            status.textContent =
+                "Status: " + (project.status || "Active");
+
+            const actions = document.createElement("div");
+            actions.className = "project-actions";
+
+            const viewButton = document.createElement("a");
+            viewButton.className = "project-view-button";
+            viewButton.href =
+                "/project-insights.html?projectId=" + project._id;
+            viewButton.textContent = "View Project";
+
+            actions.appendChild(viewButton);
+
+            // Show delete option only to the project Owner
+            if (getRole(project) === "Owner") {
+
+                const deleteButton = document.createElement("button");
+
+                deleteButton.type = "button";
+                deleteButton.className = "project-delete-button";
+                deleteButton.textContent = "Delete Project";
+
+                deleteButton.addEventListener("click", () => {
+                    deleteProject(project, deleteButton, card);
+                });
+
+                actions.appendChild(deleteButton);
+            }
+
+            card.append(
+                name,
+                description,
+                category,
+                role,
+                deadline,
+                status,
+                actions
+            );
+
+            list.appendChild(card);
+        });
+
+    } catch (error) {
+
+        list.textContent =
+            error.message || "Unable to load projects.";
+
+        console.error("Projects error:", error);
+
+    } finally {
+
+        isLoading = false;
+
+        if (refreshPending) {
+            refreshPending = false;
+            loadProjects();
+        }
+    }
+}
+
+// =====================================
+// DELETE PROJECT
+// OWNER ONLY
+// =====================================
+async function deleteProject(project, button, card) {
+
+    const confirmed = confirm(
+        `WARNING: PERMANENT PROJECT DELETION
+
+Are you sure you want to delete "${project.name}"?
+
+This action cannot be undone.
+
+The following data will be permanently deleted:
+- Project details
+- All project tasks
+- All task comments
+- Project activity history
+- Uploaded task attachment files
+
+All project members will be notified about the deletion.
+
+Your existing notification records will be preserved.
+
+Do you really want to continue?`
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Deleting...";
+
+    let message = card.querySelector(".project-message");
+
+    if (!message) {
+        message = document.createElement("p");
+        message.className = "project-message";
+        card.appendChild(message);
+    }
+
+    message.textContent = "Deleting project...";
+    message.className = "project-message";
+
+    try {
+
+        const response = await fetch(
+            "/api/projects/" + encodeURIComponent(project._id),
+            {
+                method: "DELETE",
+                headers: {
+                    Authorization: "Bearer " + token
+                }
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success) {
+            throw new Error(
+                result.message || "Unable to delete project."
+            );
+        }
+
+        message.textContent =
+            result.message || "Project deleted successfully.";
+
+        message.className = "project-message success";
+
+        // Refresh the project list after successful deletion
+        setTimeout(() => {
+            loadProjects();
+        }, 700);
+
+    } catch (error) {
+
+        message.textContent =
+            error.message || "Unable to delete project.";
+
+        message.className = "project-message error";
+
+        button.disabled = false;
+        button.textContent = "Delete Project";
+
+        console.error("DELETE PROJECT ERROR:", error);
+    }
+}
+
+// =====================================
+// REAL-TIME PROJECT REFRESH
+// =====================================
+function scheduleProjectRefresh() {
+
+    clearTimeout(refreshTimer);
+
+    refreshTimer = setTimeout(() => {
+        loadProjects();
+    }, 350);
+}
+
+// INITIAL LOAD
+loadProjects();
+
+// CENTRAL SOCKET EVENTS
+window.addEventListener("fixtogether:connected", () => {
+    scheduleProjectRefresh();
+});
+
+window.addEventListener("fixtogether:project-updated", () => {
+    scheduleProjectRefresh();
+});
+
+window.addEventListener("fixtogether:project-removed", () => {
+    scheduleProjectRefresh();
+});
+
+window.addEventListener("fixtogether:activity-new", () => {
+    scheduleProjectRefresh();
+});
+
+window.addEventListener("fixtogether:realtime-update", () => {
+    scheduleProjectRefresh();
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,402 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban Board | FixTogether</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<div class="layout">
+<aside class="sidebar">
+    <div class="logo">FixTogether</div>
+    <nav class="nav">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/my-projects.html">My Projects</a>
+        <a href="/tasks.html">Tasks</a>
+        <a href="/kanban.html" class="active">Kanban Board</a>
+        <a href="/project-insights.html">Project Insights</a>
+        <a href="/notifications.html">Notifications</a>
+        <a href="/my-profile.html">My Profile</a>
+    </nav>
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main>
+    <div class="topbar">
+        <h1>Kanban Board</h1>
+        <div class="profile" id="profileName">Welcome!</div>
+    </div>
+
+    <section class="insights-toolbar">
+        <label for="projectSelect">Choose project</label>
+        <select id="projectSelect">
+            <option value="">Loading projects...</option>
+        </select>
+    </section>
+
+    <p id="boardMessage" class="empty">Choose a project to view its tasks.</p>
+
+    <section id="kanbanBoard" class="kanban-board" hidden>
+        <div class="kanban-column" data-status="To Do">
+            <h2>To Do <span id="count-todo">0</span></h2>
+            <div class="kanban-dropzone" id="col-todo"></div>
+        </div>
+
+        <div class="kanban-column" data-status="In Progress">
+            <h2>In Progress <span id="count-progress">0</span></h2>
+            <div class="kanban-dropzone" id="col-progress"></div>
+        </div>
+
+        <div class="kanban-column" data-status="Completed">
+            <h2>Completed <span id="count-completed">0</span></h2>
+            <div class="kanban-dropzone" id="col-completed"></div>
+        </div>
+
+        <div class="kanban-column" data-status="Overdue">
+            <h2>Overdue <span id="count-overdue">0</span></h2>
+            <div class="kanban-dropzone" id="col-overdue"></div>
+        </div>
+    </section>
+
+    <p class="muted">
+        Only the assigned member can move a task. Overdue tasks can only be moved to Completed after the work is finished.
+    </p>
+</main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+"use strict";
+
+const token = localStorage.getItem("token");
+const savedUser = localStorage.getItem("user");
+
+if (!token || !savedUser) {
+    location.href = "/login.html";
+}
+
+const user = JSON.parse(savedUser);
+const userId = String(user._id || user.id);
+
+document.getElementById("profileName").textContent =
+    "Welcome, " + (user.name || "User");
+
+const projectSelect = document.getElementById("projectSelect");
+const board = document.getElementById("kanbanBoard");
+const message = document.getElementById("boardMessage");
+
+let activeProjectId = "";
+let refreshTimer = null;
+let isLoadingBoard = false;
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    location.href = "/login.html";
+}
+
+async function api(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + token,
+            ...(options.headers || {})
+        }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Request failed.");
+    }
+
+    return result;
+}
+
+function getId(value) {
+    return value && typeof value === "object"
+        ? String(value._id || value.id || "")
+        : String(value || "");
+}
+
+async function loadProjects(preserveSelection = false) {
+    try {
+        const previousProjectId = activeProjectId;
+        const result = await api("/api/projects");
+        const projects = result.projects || [];
+
+        projectSelect.innerHTML =
+            '<option value="">Choose a project</option>';
+
+        projects.forEach(project => {
+            const option = document.createElement("option");
+            option.value = project._id;
+            option.textContent = project.name;
+            projectSelect.appendChild(option);
+        });
+
+        if (!projects.length) {
+            activeProjectId = "";
+            board.hidden = true;
+            message.textContent = "You are not part of any projects yet.";
+            return;
+        }
+
+        let nextProjectId = "";
+
+        if (preserveSelection && projects.some(
+            project => String(project._id) === String(previousProjectId)
+        )) {
+            nextProjectId = previousProjectId;
+        } else if (projects.some(
+            project => String(project._id) === String(projectSelect.value)
+        )) {
+            nextProjectId = projectSelect.value;
+        } else {
+            nextProjectId = projects[0]._id;
+        }
+
+        projectSelect.value = nextProjectId;
+
+        if (nextProjectId) {
+            await loadBoard(nextProjectId);
+        }
+
+    } catch (error) {
+        message.textContent = error.message;
+    }
+}
+
+async function loadBoard(projectId) {
+    if (!projectId) {
+        activeProjectId = "";
+        board.hidden = true;
+        message.textContent = "Choose a project to view its tasks.";
+        return;
+    }
+
+    activeProjectId = String(projectId);
+    isLoadingBoard = true;
+    message.textContent = "Loading tasks...";
+
+    try {
+        const result = await api(
+            `/api/tasks/project/${projectId}`
+        );
+
+        if (String(activeProjectId) !== String(projectId)) return;
+
+        renderBoard(result.tasks || []);
+        board.hidden = false;
+        message.textContent = "";
+
+    } catch (error) {
+        board.hidden = true;
+        message.textContent = error.message;
+
+    } finally {
+        isLoadingBoard = false;
+    }
+}
+
+function renderBoard(tasks) {
+    const columns = {
+        "To Do": document.getElementById("col-todo"),
+        "In Progress": document.getElementById("col-progress"),
+        "Completed": document.getElementById("col-completed"),
+        "Overdue": document.getElementById("col-overdue")
+    };
+
+    Object.values(columns).forEach(column => {
+        column.innerHTML = "";
+    });
+
+    const counts = {
+        "To Do": 0,
+        "In Progress": 0,
+        "Completed": 0,
+        "Overdue": 0
+    };
+
+    tasks.forEach(task => {
+        const status = counts[task.status] === undefined
+            ? "To Do"
+            : task.status;
+
+        counts[status]++;
+
+        const card = document.createElement("article");
+        card.className = "kanban-task";
+
+        card.draggable = getId(task.assignedTo) === userId;
+
+        if (card.draggable) {
+            card.classList.add("kanban-draggable");
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = task.title;
+
+        const assignee = document.createElement("p");
+        assignee.textContent =
+            "Assigned: " + (task.assignedTo?.name || "Member");
+
+        const due = document.createElement("small");
+        due.textContent = task.dueDate
+            ? "Due: " + new Date(task.dueDate).toLocaleDateString()
+            : "No deadline";
+
+        card.append(title, assignee, due);
+
+        if (card.draggable) {
+            card.addEventListener("dragstart", event => {
+                event.dataTransfer.setData("text/plain", task._id);
+                event.dataTransfer.effectAllowed = "move";
+            });
+        } else {
+            const note = document.createElement("small");
+            note.textContent = "View only";
+            card.appendChild(note);
+        }
+
+        columns[status].appendChild(card);
+    });
+
+    document.getElementById("count-todo").textContent =
+        counts["To Do"];
+
+    document.getElementById("count-progress").textContent =
+        counts["In Progress"];
+
+    document.getElementById("count-completed").textContent =
+        counts["Completed"];
+
+    document.getElementById("count-overdue").textContent =
+        counts["Overdue"];
+
+    Object.entries(columns).forEach(([status, column]) => {
+        column.ondragover = event => {
+            event.preventDefault();
+        };
+
+        column.ondrop = async event => {
+            event.preventDefault();
+
+            const taskId = event.dataTransfer.getData("text/plain");
+
+            if (!taskId) return;
+
+            if (status === "Overdue") return;
+
+            try {
+                await api(`/api/tasks/${taskId}/status`, {
+                    method: "PATCH",
+                    body: JSON.stringify({ status })
+                });
+
+                await loadBoard(activeProjectId);
+
+            } catch (error) {
+                alert(error.message);
+                await loadBoard(activeProjectId);
+            }
+        };
+    });
+}
+
+function scheduleBoardRefresh(payload = {}) {
+    if (!activeProjectId) return;
+
+    const eventProjectId = getId(payload.projectId);
+
+    if (
+        eventProjectId &&
+        eventProjectId !== String(activeProjectId)
+    ) {
+        return;
+    }
+
+    clearTimeout(refreshTimer);
+
+    refreshTimer = setTimeout(() => {
+        if (!isLoadingBoard && activeProjectId) {
+            loadBoard(activeProjectId);
+        }
+    }, 250);
+}
+
+function handleProjectUpdate(event) {
+    const payload = event.detail || {};
+    const eventProjectId = getId(payload.projectId || payload.project?._id);
+
+    if (
+        eventProjectId &&
+        activeProjectId &&
+        eventProjectId !== String(activeProjectId)
+    ) {
+        return;
+    }
+
+    clearTimeout(refreshTimer);
+
+    refreshTimer = setTimeout(() => {
+        loadProjects(true);
+    }, 250);
+}
+
+function handleProjectRemoved(event) {
+    const payload = event.detail || {};
+    const removedProjectId = getId(payload.projectId || payload._id);
+
+    if (
+        removedProjectId &&
+        removedProjectId === String(activeProjectId)
+    ) {
+        activeProjectId = "";
+        board.hidden = true;
+        message.textContent = "This project is no longer available.";
+        loadProjects(false);
+    }
+}
+
+projectSelect.addEventListener("change", () => {
+    loadBoard(projectSelect.value);
+});
+
+/* Central real-time event listeners */
+
+[
+    "fixtogether:task-updated",
+    "fixtogether:task-created",
+    "fixtogether:task-deleted",
+    "fixtogether:comment-new",
+    "fixtogether:deadline-updated",
+    "fixtogether:activity-new",
+    "fixtogether:realtime-update"
+].forEach(eventName => {
+    window.addEventListener(eventName, event => {
+        scheduleBoardRefresh(event.detail || {});
+    });
+});
+
+window.addEventListener(
+    "fixtogether:project-updated",
+    handleProjectUpdate
+);
+
+window.addEventListener(
+    "fixtogether:project-removed",
+    handleProjectRemoved
+);
+
+/* Initial loading */
+
+loadProjects();
+</script>
+</body>
+</html>

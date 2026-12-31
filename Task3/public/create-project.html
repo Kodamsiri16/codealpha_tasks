@@ -1,0 +1,173 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Project | FixTogether</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="dashboard">
+
+    <aside class="sidebar">
+        <h2 class="logo">FixTogether.</h2>
+        <p class="sidebar-label">WORKSPACE</p>
+
+        <nav class="nav">
+            <a href="/dashboard.html">Dashboard</a>
+            <a href="/my-projects.html">My Projects</a>
+            <a href="/team-tasks.html">My Tasks</a>
+            <a href="/notifications.html">Notifications</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <a href="/dashboard.html">Back to Dashboard</a>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Create a Project</h1>
+                <p>Bring your team together and start something meaningful.</p>
+            </div>
+        </header>
+
+        <section class="create-project-card">
+
+            <h2>Project Details</h2>
+            <p class="form-description">
+                Give your project a name and tell your team what it's about.
+            </p>
+
+            <form id="projectForm">
+
+                <label for="name">Project Name</label>
+                <input
+                    type="text"
+                    id="name"
+                    placeholder="Example: College Fest 2026"
+                    required
+                >
+
+                <label for="description">Project Description</label>
+                <textarea
+                    id="description"
+                    rows="5"
+                    placeholder="Describe what your team wants to achieve..."
+                    required
+                ></textarea>
+
+                <label for="category">Project Category</label>
+                <select id="category">
+                    <option value="General">General</option>
+                    <option value="Education">Education</option>
+                    <option value="Environment">Environment</option>
+                    <option value="Social Service">Social Service</option>
+                    <option value="College Event">College Event</option>
+                    <option value="Other">Other</option>
+                </select>
+
+                <label for="deadline">Project Deadline</label>
+                <input type="date" id="deadline">
+
+                <p id="message"></p>
+
+                <div class="form-buttons">
+                    <a href="/dashboard.html" class="cancel-btn">Cancel</a>
+                    <button type="submit" class="create-btn" id="createButton">
+                        Create Project
+                    </button>
+                </div>
+
+            </form>
+        </section>
+
+    </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+const token = localStorage.getItem("token");
+
+if (!token) {
+    window.location.href = "/login.html";
+}
+
+const projectForm = document.getElementById("projectForm");
+const message = document.getElementById("message");
+const createButton = document.getElementById("createButton");
+
+let isSubmitting = false;
+
+projectForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    if (isSubmitting) return;
+
+    const projectData = {
+        name: document.getElementById("name").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        category: document.getElementById("category").value,
+        deadline: document.getElementById("deadline").value
+    };
+
+    if (!projectData.name || !projectData.description) {
+        message.style.color = "red";
+        message.textContent = "Please fill all required fields.";
+        return;
+    }
+
+    isSubmitting = true;
+    createButton.disabled = true;
+    createButton.textContent = "Creating...";
+
+    try {
+        const response = await fetch("/api/projects/create", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": "Bearer " + token
+            },
+            body: JSON.stringify(projectData)
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(
+                result.message || "Unable to create project."
+            );
+        }
+
+        message.style.color = "green";
+        message.textContent = "Project created successfully!";
+
+        setTimeout(() => {
+            window.location.href = "/dashboard.html";
+        }, 1200);
+
+    } catch (error) {
+        message.style.color = "red";
+        message.textContent =
+            error.message || "Server error. Please try again.";
+
+        isSubmitting = false;
+        createButton.disabled = false;
+        createButton.textContent = "Create Project";
+    }
+});
+
+// Central real-time connection status
+window.addEventListener("fixtogether:connection-error", function(event) {
+    console.error("Real-time connection error:", event.detail);
+});
+</script>
+
+</body>
+</html>

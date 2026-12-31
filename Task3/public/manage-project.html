@@ -1,0 +1,1118 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Project - FixTogether</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        body {
+            background: #FFFCF6;
+            color: #514633;
+            font-family: "Trebuchet MS", sans-serif;
+        }
+
+        .manage-container {
+            max-width: 950px;
+            margin: 35px auto;
+            padding: 25px;
+        }
+
+        .manage-card {
+            background: white;
+            border: 1px solid #E2D2B4;
+            border-radius: 14px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        h1, h2 {
+            font-family: Georgia, serif;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 16px;
+            border: 1px solid #D8C8AC;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font: inherit;
+            background: #FFFCF6;
+        }
+
+        textarea {
+            min-height: 110px;
+            resize: vertical;
+        }
+
+        button {
+            background: #92764F;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 11px 18px;
+            cursor: pointer;
+            font: inherit;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: wait;
+        }
+
+        .remove-btn {
+            background: #9B5147;
+        }
+
+        .member {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px;
+            background: #FFFCF6;
+            border: 1px solid #E2D2B4;
+            border-radius: 9px;
+            margin: 10px 0;
+        }
+
+        .member strong {
+            display: block;
+            font-size: 16px;
+        }
+
+        .member small {
+            display: block;
+            color: #958B7C;
+            margin-top: 4px;
+        }
+
+        .permission-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 12px 0;
+        }
+
+        .permission-row input {
+            width: auto;
+            margin: 0;
+        }
+
+        #message {
+            margin: 15px 0;
+            font-weight: bold;
+            white-space: pre-line;
+        }
+
+        .back-link {
+            color: #92764F;
+            text-decoration: none;
+        }
+
+        .help-text {
+            color: #958B7C;
+            font-size: 13px;
+        }
+
+        .role {
+            font-weight: bold;
+            color: #92764F;
+        }
+
+        .removal-warning {
+            border: 1px solid #D9A49B;
+            background: #FFF6F3;
+            border-radius: 10px;
+            padding: 18px;
+            margin-top: 16px;
+        }
+
+        .removal-warning h3 {
+            color: #9B5147;
+            font-family: Georgia, serif;
+            margin-top: 0;
+        }
+
+        .reassign-task {
+            background: white;
+            border: 1px solid #E2D2B4;
+            border-radius: 9px;
+            padding: 14px;
+            margin: 12px 0;
+        }
+
+        .reassign-task strong {
+            display: block;
+        }
+
+        .reassign-task small {
+            display: block;
+            color: #958B7C;
+            margin-top: 5px;
+        }
+
+        .removal-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .cancel-btn {
+            background: #777064;
+        }
+
+        @media(max-width: 600px) {
+            .manage-container {
+                padding: 12px;
+            }
+
+            .member {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="manage-container">
+
+    <a href="/dashboard.html" class="back-link">
+        ← Back to Dashboard
+    </a>
+
+    <h1>Manage Project</h1>
+    <p>Assign your manager and manage your project team.</p>
+
+    <div class="manage-card">
+        <h2>Select Project</h2>
+        <select id="projectSelect">
+            <option value="">Loading projects...</option>
+        </select>
+    </div>
+
+    <div id="projectContent" style="display:none;">
+
+        <div class="manage-card" id="managerCard">
+            <h2>Assign Project Manager</h2>
+
+            <input
+                type="email"
+                id="managerEmail"
+                placeholder="Enter registered manager email"
+            >
+
+            <button type="button" id="assignManagerBtn">
+                Assign Manager
+            </button>
+        </div>
+
+        <div class="manage-card" id="permissionCard">
+            <h2>Manager Permission</h2>
+
+            <label class="permission-row">
+                <input type="checkbox" id="managerPermission">
+                Allow Manager to add project members
+            </label>
+
+            <button type="button" id="savePermissionBtn">
+                Save Permission
+            </button>
+        </div>
+
+        <div class="manage-card" id="taskPermissionCard">
+            <h2>Task Management Permissions</h2>
+
+            <p class="help-text">
+                The Owner can decide which task-management actions the Manager can perform.
+            </p>
+
+            <label class="permission-row">
+                <input type="checkbox" id="managerEditTasks">
+                Allow Manager to edit members' task details
+            </label>
+
+            <label class="permission-row">
+                <input type="checkbox" id="managerExtendDeadlines">
+                Allow Manager to extend overdue task deadlines
+            </label>
+
+            <label class="permission-row">
+                <input type="checkbox" id="managerReassignTasks">
+                Allow Manager to reassign overdue tasks
+            </label>
+
+            <button type="button" id="saveTaskPermissionsBtn">
+                Save Task Permissions
+            </button>
+        </div>
+
+        <div class="manage-card" id="addMembersCard">
+            <h2>Add Multiple Team Members</h2>
+
+            <p>Enter registered user email IDs.</p>
+
+            <textarea
+                id="memberEmails"
+                placeholder="rahul@gmail.com&#10;priya@gmail.com&#10;sneha@gmail.com"
+            ></textarea>
+
+            <p class="help-text">
+                Separate emails using new lines or commas.
+            </p>
+
+            <button type="button" id="addMembersBtn">
+                Add Team Members
+            </button>
+        </div>
+
+        <div class="manage-card">
+            <h2>Project Team Members</h2>
+            <div id="membersList">Loading members...</div>
+
+            <div id="removalPanel" style="display:none;"></div>
+        </div>
+
+        <div id="message"></div>
+
+        <a href="/tasks.html" class="back-link">
+            Go to Tasks → Create and Assign Tasks
+        </a>
+
+    </div>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+const token = localStorage.getItem("token");
+
+const projectSelect = document.getElementById("projectSelect");
+const projectContent = document.getElementById("projectContent");
+const messageBox = document.getElementById("message");
+const membersList = document.getElementById("membersList");
+const removalPanel = document.getElementById("removalPanel");
+
+let selectedProject = null;
+let myRole = "";
+
+let projectRefreshTimer = null;
+let projectRefreshRunning = false;
+let pendingProjectRefresh = false;
+let removalTarget = null;
+
+function showMessage(message, success = true) {
+    messageBox.textContent = message;
+    messageBox.style.color = success ? "#47734C" : "#A33F35";
+}
+
+async function apiRequest(url, method = "GET", body = null) {
+
+    const options = {
+        method,
+        headers: {
+            "Authorization": "Bearer " + token,
+            "Content-Type": "application/json"
+        }
+    };
+
+    if (body !== null) {
+        options.body = JSON.stringify(body);
+    }
+
+    const response = await fetch(url, options);
+
+    let data;
+
+    try {
+        data = await response.json();
+    } catch {
+        throw new Error("Invalid server response.");
+    }
+
+    if (!response.ok) {
+        const error = new Error(
+            data.message || data.error || "Request failed."
+        );
+        error.data = data;
+        throw error;
+    }
+
+    return data;
+}
+
+// LOAD PROJECTS
+async function loadProjects() {
+
+    if (!token) {
+        alert("Please login first.");
+        window.location.href = "/login.html";
+        return;
+    }
+
+    try {
+
+        const data = await apiRequest("/api/projects");
+
+        const previousSelection = projectSelect.value;
+
+        projectSelect.innerHTML =
+            '<option value="">Select a project</option>';
+
+        (data.projects || []).forEach(project => {
+
+            const option = document.createElement("option");
+
+            option.value = project._id;
+            option.textContent = project.name;
+
+            projectSelect.appendChild(option);
+        });
+
+        const params = new URLSearchParams(window.location.search);
+        const requestedId = params.get("projectId");
+
+        if (
+            requestedId &&
+            [...projectSelect.options].some(option =>
+                option.value === requestedId
+            )
+        ) {
+            projectSelect.value = requestedId;
+
+        } else if (
+            previousSelection &&
+            [...projectSelect.options].some(option =>
+                option.value === previousSelection
+            )
+        ) {
+            projectSelect.value = previousSelection;
+        }
+
+        if (projectSelect.value) {
+            await loadSelectedProject();
+        } else {
+            selectedProject = null;
+            projectContent.style.display = "none";
+        }
+
+    } catch (error) {
+
+        projectSelect.innerHTML =
+            '<option value="">Unable to load projects</option>';
+
+        showMessage(error.message, false);
+    }
+}
+
+// LOAD SELECTED PROJECT
+async function loadSelectedProject() {
+
+    const projectId = projectSelect.value;
+
+    if (!projectId) {
+        projectContent.style.display = "none";
+        selectedProject = null;
+        return;
+    }
+
+    try {
+
+        const data = await apiRequest(
+            "/api/projects/" + projectId
+        );
+
+        if (!data.project) {
+            throw new Error("Project details not received.");
+        }
+
+        selectedProject = data.project;
+        myRole = data.myRole;
+
+        projectContent.style.display = "block";
+
+        updateProjectInterface();
+        displayMembers();
+        closeRemovalPanel();
+
+        showMessage("Project loaded successfully.");
+
+    } catch (error) {
+
+        showMessage(error.message, false);
+
+        projectContent.style.display = "block";
+        membersList.textContent = "Unable to load team members.";
+    }
+}
+
+// UPDATE PERMISSIONS AND ROLE-BASED INTERFACE
+function updateProjectInterface() {
+
+    if (!selectedProject) return;
+
+    const isOwner = myRole === "Owner";
+
+    const canAddMembers =
+        isOwner ||
+        (
+            myRole === "Manager" &&
+            selectedProject.allowManagerToAddMembers === true
+        );
+
+    document.getElementById("managerCard").style.display =
+        isOwner ? "block" : "none";
+
+    document.getElementById("permissionCard").style.display =
+        isOwner ? "block" : "none";
+
+    document.getElementById("taskPermissionCard").style.display =
+        isOwner ? "block" : "none";
+
+    document.getElementById("addMembersCard").style.display =
+        canAddMembers ? "block" : "none";
+
+    document.getElementById("managerPermission").checked =
+        selectedProject.allowManagerToAddMembers === true;
+
+    document.getElementById("managerEditTasks").checked =
+        selectedProject.allowManagerToEditTasks === true;
+
+    document.getElementById("managerExtendDeadlines").checked =
+        selectedProject.allowManagerToExtendDeadlines === true;
+
+    document.getElementById("managerReassignTasks").checked =
+        selectedProject.allowManagerToReassignTasks === true;
+}
+
+// DISPLAY MEMBERS
+function displayMembers() {
+
+    membersList.innerHTML = "";
+
+    const members = selectedProject?.members || [];
+
+    if (members.length === 0) {
+        membersList.textContent = "No team members found.";
+        return;
+    }
+
+    members.forEach(member => {
+
+        const user = member.user;
+
+        const item = document.createElement("div");
+        item.className = "member";
+
+        const info = document.createElement("div");
+
+        const name = document.createElement("strong");
+        const email = document.createElement("small");
+        const role = document.createElement("small");
+
+        if (user && typeof user === "object") {
+
+            name.textContent = user.name || "Unknown User";
+            email.textContent = user.email || "Email unavailable";
+
+        } else {
+
+            name.textContent = "User details not populated";
+            email.textContent = "User ID: " + String(user || "Unavailable");
+        }
+
+        role.className = "role";
+        role.textContent = "Role: " + member.role;
+
+        info.appendChild(name);
+        info.appendChild(email);
+        info.appendChild(role);
+
+        item.appendChild(info);
+
+        if (
+            myRole === "Owner" &&
+            member.role !== "Owner" &&
+            user &&
+            typeof user === "object"
+        ) {
+
+            const removeButton = document.createElement("button");
+
+            removeButton.type = "button";
+            removeButton.className = "remove-btn";
+            removeButton.textContent = "Remove";
+
+            removeButton.addEventListener("click", () => {
+                removeMember(user._id, user.name, member.role);
+            });
+
+            item.appendChild(removeButton);
+        }
+
+        membersList.appendChild(item);
+    });
+}
+
+// CLOSE REMOVAL PANEL
+function closeRemovalPanel() {
+    removalPanel.style.display = "none";
+    removalPanel.innerHTML = "";
+    removalTarget = null;
+}
+
+// CHECK TASKS AND SHOW REMOVAL WARNING
+async function removeMember(userId, name, role) {
+
+    if (!selectedProject || myRole !== "Owner") return;
+
+    closeRemovalPanel();
+
+    try {
+
+        showMessage("Checking assigned tasks...");
+
+        const data = await apiRequest(
+            `/api/projects/${selectedProject._id}/members/${userId}/removal-preview`
+        );
+
+        removalTarget = {
+            userId,
+            name,
+            role
+        };
+
+        const tasks = data.tasks || [];
+
+        removalPanel.innerHTML = "";
+        removalPanel.style.display = "block";
+
+        const warning = document.createElement("div");
+        warning.className = "removal-warning";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Remove " + name + "?";
+
+        const description = document.createElement("p");
+        description.textContent =
+            `Role: ${role}. ` +
+            `${tasks.length} incomplete task(s) assigned to this person.`;
+
+        warning.appendChild(heading);
+        warning.appendChild(description);
+
+        if (tasks.length > 0) {
+
+            const instruction = document.createElement("p");
+            instruction.textContent =
+                "Warning: Reassign every incomplete task to another active project member before removing this person. Tasks and their history will be preserved.";
+
+            warning.appendChild(instruction);
+
+            tasks.forEach(task => {
+
+                const taskCard = document.createElement("div");
+                taskCard.className = "reassign-task";
+
+                const taskTitle = document.createElement("strong");
+                taskTitle.textContent = task.title || "Untitled task";
+
+                const taskStatus = document.createElement("small");
+                taskStatus.textContent =
+                    "Status: " + (task.status || "Not available");
+
+                const taskDeadline = document.createElement("small");
+                taskDeadline.textContent =
+                    "Deadline: " +
+                    (task.dueDate
+                        ? new Date(task.dueDate).toLocaleDateString()
+                        : "Not set");
+
+                const selectLabel = document.createElement("label");
+                selectLabel.textContent = "Reassign this task to:";
+
+                const select = document.createElement("select");
+                select.dataset.taskId = task._id;
+
+                const defaultOption = document.createElement("option");
+                defaultOption.value = "";
+                defaultOption.textContent = "Select a team member";
+
+                select.appendChild(defaultOption);
+
+                (selectedProject.members || []).forEach(member => {
+
+                    const memberUser = member.user;
+
+                    if (!memberUser || typeof memberUser !== "object") {
+                        return;
+                    }
+
+                    if (
+                        String(memberUser._id) === String(userId) ||
+                        member.role === "Owner" &&
+                        String(memberUser._id) !== String(selectedProject.owner?._id || selectedProject.owner)
+                    ) {
+                        // The project Owner remains available as an assignee.
+                    }
+
+                    if (String(memberUser._id) === String(userId)) {
+                        return;
+                    }
+
+                    const option = document.createElement("option");
+                    option.value = memberUser._id;
+                    option.textContent =
+                        `${memberUser.name} (${member.role})`;
+
+                    select.appendChild(option);
+                });
+
+                taskCard.appendChild(taskTitle);
+                taskCard.appendChild(taskStatus);
+                taskCard.appendChild(taskDeadline);
+                taskCard.appendChild(selectLabel);
+                taskCard.appendChild(select);
+
+                warning.appendChild(taskCard);
+            });
+
+        } else {
+
+            const noTasks = document.createElement("p");
+            noTasks.textContent =
+                "This person has no incomplete tasks. You can safely remove them from this project.";
+
+            warning.appendChild(noTasks);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "removal-actions";
+
+        const confirmButton = document.createElement("button");
+        confirmButton.type = "button";
+        confirmButton.className = "remove-btn";
+        confirmButton.textContent =
+            tasks.length > 0
+                ? "Reassign Tasks & Remove"
+                : "Confirm Removal";
+
+        confirmButton.addEventListener("click", () => {
+            confirmMemberRemoval(tasks);
+        });
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.className = "cancel-btn";
+        cancelButton.textContent = "Cancel";
+        cancelButton.addEventListener("click", closeRemovalPanel);
+
+        actions.appendChild(confirmButton);
+        actions.appendChild(cancelButton);
+
+        warning.appendChild(actions);
+        removalPanel.appendChild(warning);
+
+        removalPanel.scrollIntoView({
+            behavior: "smooth",
+            block: "center"
+        });
+
+        showMessage("Please review the removal warning.");
+
+    } catch (error) {
+
+        showMessage(error.message, false);
+    }
+}
+
+// REASSIGN TASKS AND REMOVE MEMBER
+async function confirmMemberRemoval(tasks) {
+
+    if (!removalTarget || !selectedProject) return;
+
+    const reassignments = {};
+
+    for (const task of tasks) {
+
+        const select = removalPanel.querySelector(
+            `select[data-task-id="${task._id}"]`
+        );
+
+        if (!select || !select.value) {
+            showMessage(
+                `Please select a new assignee for "${task.title}".`,
+                false
+            );
+
+            if (select) {
+                select.focus();
+            }
+
+            return;
+        }
+
+        reassignments[task._id] = select.value;
+    }
+
+    const confirmText = tasks.length > 0
+        ? `Reassign ${tasks.length} task(s) and remove ${removalTarget.name}?`
+        : `Remove ${removalTarget.name} from this project?`;
+
+    if (!confirm(confirmText)) return;
+
+    const confirmButton = removalPanel.querySelector(".remove-btn");
+
+    if (confirmButton) confirmButton.disabled = true;
+
+    try {
+
+        const data = await apiRequest(
+            `/api/projects/${selectedProject._id}/members/${removalTarget.userId}`,
+            "DELETE",
+            { reassignments }
+        );
+
+        closeRemovalPanel();
+
+        await refreshSelectedProject();
+
+        showMessage(data.message || "Member removed successfully.");
+
+    } catch (error) {
+
+        showMessage(error.message, false);
+
+        if (confirmButton) confirmButton.disabled = false;
+    }
+}
+
+// REFRESH PROJECT AFTER A REAL-TIME EVENT
+async function refreshSelectedProject() {
+
+    if (!selectedProject || !projectSelect.value) return;
+
+    if (projectRefreshRunning) {
+        pendingProjectRefresh = true;
+        return;
+    }
+
+    projectRefreshRunning = true;
+
+    const projectId = projectSelect.value;
+
+    try {
+
+        const data = await apiRequest(
+            "/api/projects/" + projectId
+        );
+
+        if (!data.project) {
+            throw new Error("Project details not received.");
+        }
+
+        selectedProject = data.project;
+        myRole = data.myRole;
+
+        updateProjectInterface();
+        displayMembers();
+
+    } catch (error) {
+
+        showMessage(error.message, false);
+
+        if (
+            error.message.toLowerCase().includes("not a member") ||
+            error.message.toLowerCase().includes("not found")
+        ) {
+            projectContent.style.display = "none";
+            selectedProject = null;
+            await loadProjects();
+        }
+
+    } finally {
+
+        projectRefreshRunning = false;
+
+        if (pendingProjectRefresh) {
+            pendingProjectRefresh = false;
+            refreshSelectedProject();
+        }
+    }
+}
+
+// DEBOUNCE MULTIPLE PROJECT EVENTS
+function scheduleProjectRefresh() {
+
+    clearTimeout(projectRefreshTimer);
+
+    projectRefreshTimer = setTimeout(() => {
+        refreshSelectedProject();
+    }, 300);
+}
+
+// ASSIGN MANAGER
+async function assignManager() {
+
+    if (!selectedProject) return;
+
+    const email = document
+        .getElementById("managerEmail")
+        .value.trim().toLowerCase();
+
+    if (!email) {
+        showMessage("Please enter manager email.", false);
+        return;
+    }
+
+    const button = document.getElementById("assignManagerBtn");
+
+    button.disabled = true;
+
+    try {
+
+        const data = await apiRequest(
+            `/api/projects/${selectedProject._id}/manager`,
+            "PATCH",
+            { email }
+        );
+
+        document.getElementById("managerEmail").value = "";
+
+        await refreshSelectedProject();
+
+        showMessage(data.message || "Manager assigned successfully.");
+
+    } catch (error) {
+
+        showMessage(error.message, false);
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+// SAVE MANAGER PERMISSION
+async function savePermission() {
+
+    if (!selectedProject) return;
+
+    const allow =
+        document.getElementById("managerPermission").checked;
+
+    const button = document.getElementById("savePermissionBtn");
+
+    button.disabled = true;
+
+    try {
+
+        const data = await apiRequest(
+            `/api/projects/${selectedProject._id}/manager-permission`,
+            "PATCH",
+            { allow }
+        );
+
+        await refreshSelectedProject();
+
+        showMessage(data.message || "Permission updated successfully.");
+
+    } catch (error) {
+
+        showMessage(error.message, false);
+        await refreshSelectedProject();
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+// ADD MULTIPLE MEMBERS
+async function addMembers() {
+
+    if (!selectedProject) return;
+
+    const rawEmails =
+        document.getElementById("memberEmails").value;
+
+    const emails = [
+        ...new Set(
+            rawEmails
+                .split(/[\n,;]+/)
+                .map(email => email.trim().toLowerCase())
+                .filter(Boolean)
+        )
+    ];
+
+    if (emails.length === 0) {
+        showMessage("Enter at least one email.", false);
+        return;
+    }
+
+    const button = document.getElementById("addMembersBtn");
+
+    button.disabled = true;
+
+    const added = [];
+    const failed = [];
+
+    try {
+
+        for (const email of emails) {
+
+            try {
+
+                await apiRequest(
+                    `/api/projects/${selectedProject._id}/members`,
+                    "POST",
+                    { email }
+                );
+
+                added.push(email);
+
+            } catch (error) {
+
+                failed.push(email + " - " + error.message);
+            }
+        }
+
+        await refreshSelectedProject();
+
+        let result = "";
+
+        if (added.length) {
+            result += "Successfully added:\n" + added.join("\n");
+        }
+
+        if (failed.length) {
+            result += (result ? "\n\n" : "") +
+                "Not added:\n" + failed.join("\n");
+        }
+
+        showMessage(result, failed.length === 0);
+
+        if (failed.length === 0) {
+            document.getElementById("memberEmails").value = "";
+        }
+
+    } catch (error) {
+
+        showMessage(error.message, false);
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+// SAVE TASK PERMISSIONS
+async function saveTaskPermissions() {
+
+    if (!selectedProject) return;
+
+    const button = document.getElementById("saveTaskPermissionsBtn");
+
+    button.disabled = true;
+
+    try {
+
+        const permissions = {
+            allowManagerToEditTasks:
+                document.getElementById("managerEditTasks").checked,
+
+            allowManagerToExtendDeadlines:
+                document.getElementById("managerExtendDeadlines").checked,
+
+            allowManagerToReassignTasks:
+                document.getElementById("managerReassignTasks").checked
+        };
+
+        const data = await apiRequest(
+            `/api/projects/${selectedProject._id}/task-permissions`,
+            "PATCH",
+            permissions
+        );
+
+        await refreshSelectedProject();
+
+        showMessage(data.message || "Task permissions updated successfully.");
+
+    } catch (error) {
+
+        showMessage(error.message, false);
+        await refreshSelectedProject();
+
+    } finally {
+
+        button.disabled = false;
+    }
+}
+
+// EVENT LISTENERS
+projectSelect.addEventListener("change", loadSelectedProject);
+
+document.getElementById("assignManagerBtn")
+    .addEventListener("click", assignManager);
+
+document.getElementById("savePermissionBtn")
+    .addEventListener("click", savePermission);
+
+document.getElementById("addMembersBtn")
+    .addEventListener("click", addMembers);
+
+document.getElementById("saveTaskPermissionsBtn")
+    .addEventListener("click", saveTaskPermissions);
+
+// CENTRAL REAL-TIME EVENTS
+window.addEventListener("fixtogether:project-updated", function(event) {
+
+    const data = event.detail || {};
+
+    if (
+        selectedProject &&
+        String(data.projectId) === String(selectedProject._id)
+    ) {
+        scheduleProjectRefresh();
+    }
+});
+
+window.addEventListener("fixtogether:activity-new", function(event) {
+
+    const data = event.detail || {};
+
+    if (
+        selectedProject &&
+        String(data.projectId) === String(selectedProject._id)
+    ) {
+        scheduleProjectRefresh();
+    }
+});
+
+window.addEventListener("fixtogether:project-removed", function(event) {
+
+    const data = event.detail || {};
+
+    if (
+        selectedProject &&
+        String(data.projectId) === String(selectedProject._id)
+    ) {
+        projectContent.style.display = "none";
+        selectedProject = null;
+        loadProjects();
+    }
+});
+
+// INITIAL LOAD
+loadProjects();
+
+</script>
+
+</body>
+</html>

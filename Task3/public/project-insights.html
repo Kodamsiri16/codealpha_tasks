@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Insights | FixTogether</title>
+<link rel="stylesheet" href="/css/style.css">
+
+<style>
+.project-status-section {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 20px;
+}
+
+.project-status-label {
+    display: inline-block;
+    padding: 8px 15px;
+    border-radius: 20px;
+    font-weight: 600;
+    background: #e7f3e9;
+    color: #287a3d;
+}
+
+.project-status-label.completed {
+    background: #dcefe4;
+    color: #17643a;
+}
+
+.complete-project-btn {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    background: #245b42;
+    color: white;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.complete-project-btn:hover {
+    background: #17432f;
+}
+
+.complete-project-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.completion-message {
+    margin-top: 10px;
+    font-size: 14px;
+    color: #647067;
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">FixTogether</div>
+
+    <nav class="nav">
+        <a href="/dashboard.html">Dashboard</a>
+        <a href="/my-projects.html">My Projects</a>
+        <a href="/tasks.html">Tasks</a>
+        <a href="/kanban.html">Kanban Board</a>
+        <a href="/project-insights.html" class="active">Project Insights</a>
+        <a href="/notifications.html">Notifications</a>
+        <a href="/my-profile.html">My Profile</a>
+    </nav>
+
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main>
+
+    <div class="topbar">
+        <h1>Project Insights</h1>
+        <div class="profile" id="profileName">Welcome!</div>
+    </div>
+
+    <section class="insights-toolbar">
+        <label for="projectSelect">Choose project</label>
+
+        <select id="projectSelect">
+            <option value="">Loading projects...</option>
+        </select>
+    </section>
+
+    <div id="insightsMessage" class="empty">
+        Select a project to view its analytics.
+    </div>
+
+    <section id="analyticsContent" hidden>
+
+        <!-- PROJECT STATUS AND COMPLETION -->
+
+        <section class="card">
+            <div class="project-status-section">
+
+                <div>
+                    <h2>Project Status</h2>
+
+                    <span
+                        id="projectStatus"
+                        class="project-status-label"
+                    >
+                        Active
+                    </span>
+
+                    <p
+                        id="completedAtText"
+                        class="completion-message"
+                    ></p>
+                </div>
+
+                <div>
+                    <button
+                        type="button"
+                        id="completeProjectBtn"
+                        class="complete-project-btn"
+                        hidden
+                    >
+                        Mark Project as Completed
+                    </button>
+
+                    <p
+                        id="completionMessage"
+                        class="completion-message"
+                    ></p>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- TASK STATISTICS -->
+
+        <div class="insight-stat-grid">
+
+            <article class="card">
+                <small>Total Tasks</small>
+                <h2 id="totalTasks">0</h2>
+            </article>
+
+            <article class="card">
+                <small>Completed</small>
+                <h2 id="completedTasks">0</h2>
+            </article>
+
+            <article class="card">
+                <small>In Progress</small>
+                <h2 id="inProgressTasks">0</h2>
+            </article>
+
+            <article class="card">
+                <small>To Do</small>
+                <h2 id="todoTasks">0</h2>
+            </article>
+
+            <article class="card">
+                <small>Overdue</small>
+                <h2 id="overdueTasks">0</h2>
+            </article>
+
+        </div>
+
+        <!-- PROJECT PROGRESS -->
+
+        <section class="card insight-progress-card">
+
+            <div class="insight-heading">
+                <h2 id="projectName">Project Progress</h2>
+                <strong id="completionRate">0%</strong>
+            </div>
+
+            <div class="progress-track">
+                <div
+                    id="progressFill"
+                    class="progress-fill"
+                ></div>
+            </div>
+
+        </section>
+
+        <!-- TEAM WORKLOAD -->
+
+        <section class="card">
+
+            <h2>Team Workload</h2>
+
+            <p class="muted">
+                Task distribution and completion by project member.
+            </p>
+
+            <div class="table-scroll">
+
+                <table class="insight-table">
+
+                    <thead>
+                        <tr>
+                            <th>Member</th>
+                            <th>Role</th>
+                            <th>Total</th>
+                            <th>Completed</th>
+                            <th>To Do</th>
+                            <th>In Progress</th>
+                            <th>Overdue</th>
+                            <th>Completion</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="memberStats">
+                        <tr>
+                            <td colspan="8">Loading...</td>
+                        </tr>
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- ACTIVITY TIMELINE -->
+
+        <section class="card">
+
+            <h2>Project Activity Timeline</h2>
+
+            <div
+                id="activityTimeline"
+                class="activity-timeline"
+            >
+                Loading activity...
+            </div>
+
+        </section>
+
+    </section>
+
+</main>
+
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+"use strict";
+
+const token = localStorage.getItem("token");
+const savedUser = localStorage.getItem("user");
+
+if (!token || !savedUser) {
+    location.href = "/login.html";
+}
+
+const user = JSON.parse(savedUser);
+
+document.getElementById("profileName").textContent =
+    "Welcome, " + (user.name || "User");
+
+const projectSelect = document.getElementById("projectSelect");
+const analyticsContent = document.getElementById("analyticsContent");
+const insightsMessage = document.getElementById("insightsMessage");
+
+const completeProjectBtn =
+    document.getElementById("completeProjectBtn");
+
+const projectStatus =
+    document.getElementById("projectStatus");
+
+const completedAtText =
+    document.getElementById("completedAtText");
+
+const completionMessage =
+    document.getElementById("completionMessage");
+
+let selectedProjectId = "";
+let refreshTimer = null;
+let isLoadingInsights = false;
+let isCompletingProject = false;
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    location.href = "/login.html";
+}
+
+// API HELPER
+
+async function api(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            Authorization: "Bearer " + token,
+            ...(options.body
+                ? { "Content-Type": "application/json" }
+                : {}),
+            ...(options.headers || {})
+        }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Request failed.");
+    }
+
+    return result;
+}
+
+// GET ID
+
+function getId(value) {
+    return value && typeof value === "object"
+        ? String(value._id || value.id || "")
+        : String(value || "");
+}
+
+// LOAD PROJECTS
+
+async function loadProjects(preserveSelection = false) {
+    try {
+        const previousProjectId = selectedProjectId;
+
+        // Read project ID from the URL
+        const requestedProjectId =
+            new URLSearchParams(window.location.search).get("projectId");
+
+        const result = await api("/api/projects");
+        const projects = result.projects || [];
+
+        projectSelect.innerHTML =
+            '<option value="">Choose a project</option>';
+
+        projects.forEach(project => {
+            const option = document.createElement("option");
+
+            option.value = project._id;
+            option.textContent = project.name;
+
+            projectSelect.appendChild(option);
+        });
+
+        if (!projects.length) {
+            selectedProjectId = "";
+            analyticsContent.hidden = true;
+
+            insightsMessage.textContent =
+                "You are not part of any projects yet.";
+
+            return;
+        }
+
+        let nextProjectId = "";
+
+        // Preserve the currently selected project during refresh
+        if (
+            preserveSelection &&
+            projects.some(project =>
+                String(project._id) === String(previousProjectId)
+            )
+        ) {
+            nextProjectId = previousProjectId;
+        }
+
+        // Select the project requested through the URL
+        else if (
+            requestedProjectId &&
+            projects.some(project =>
+                String(project._id) === String(requestedProjectId)
+            )
+        ) {
+            nextProjectId = requestedProjectId;
+        }
+
+        // Default selection when no project ID is requested
+        else {
+            nextProjectId = projects[0]._id;
+        }
+
+        projectSelect.value = String(nextProjectId);
+
+        if (nextProjectId) {
+            await loadInsights(nextProjectId);
+        }
+
+    } catch (error) {
+        insightsMessage.textContent = error.message;
+    }
+}
+
+// LOAD PROJECT STATUS
+
+function renderProjectStatus(project, myRole, summary) {
+    const status = project.status || "Active";
+
+    projectStatus.textContent = status;
+
+    projectStatus.classList.toggle(
+        "completed",
+        status === "Completed"
+    );
+
+    completedAtText.textContent = project.completedAt
+        ? "Completed on: " +
+            new Date(project.completedAt).toLocaleString()
+        : "";
+
+    const allTasksCompleted =
+        summary.total > 0 &&
+        summary.completed === summary.total;
+
+    const canComplete =
+        myRole === "Owner" &&
+        status === "Active" &&
+        allTasksCompleted;
+
+    completeProjectBtn.hidden = !canComplete;
+
+    completionMessage.textContent = "";
+
+    if (status === "Completed") {
+        completionMessage.textContent =
+            "This project has been completed. New tasks cannot be created.";
+    } else if (myRole === "Owner" && summary.total === 0) {
+        completionMessage.textContent =
+            "Create at least one task before completing this project.";
+    } else if (myRole === "Owner" && !allTasksCompleted) {
+        completionMessage.textContent =
+            "Complete all project tasks to enable project completion.";
+    }
+}
+
+// COMPLETE PROJECT
+
+async function completeProject() {
+    if (!selectedProjectId || isCompletingProject) {
+        return;
+    }
+
+    const confirmed = confirm(
+        "Are you sure you want to mark this project as completed? All project members will be notified."
+    );
+
+    if (!confirmed) {
+        return;
+    }
+
+    try {
+        isCompletingProject = true;
+
+        completeProjectBtn.disabled = true;
+        completeProjectBtn.textContent = "Completing...";
+
+        const result = await api(
+            `/api/projects/${selectedProjectId}/complete`,
+            {
+                method: "PATCH"
+            }
+        );
+
+        alert(result.message || "Project completed successfully!");
+
+        await loadInsights(selectedProjectId);
+
+    } catch (error) {
+        alert(error.message);
+
+    } finally {
+        isCompletingProject = false;
+
+        completeProjectBtn.disabled = false;
+        completeProjectBtn.textContent =
+            "Mark Project as Completed";
+    }
+}
+
+// LOAD INSIGHTS
+
+async function loadInsights(projectId) {
+    if (!projectId) {
+        selectedProjectId = "";
+        analyticsContent.hidden = true;
+
+        insightsMessage.textContent =
+            "Select a project to view its analytics.";
+
+        return;
+    }
+
+    selectedProjectId = String(projectId);
+    isLoadingInsights = true;
+
+    insightsMessage.textContent =
+        "Loading project insights...";
+
+    try {
+        const [
+            analytics,
+            activity,
+            projectDetails
+        ] = await Promise.all([
+            api(`/api/projects/${projectId}/analytics`),
+            api(`/api/projects/${projectId}/activity`),
+            api(`/api/projects/${projectId}`)
+        ]);
+
+        if (String(selectedProjectId) !== String(projectId)) {
+            return;
+        }
+
+        const s = analytics.summary;
+
+        document.getElementById("totalTasks").textContent =
+            s.total;
+
+        document.getElementById("completedTasks").textContent =
+            s.completed;
+
+        document.getElementById("inProgressTasks").textContent =
+            s.inProgress;
+
+        document.getElementById("todoTasks").textContent =
+            s.toDo;
+
+        document.getElementById("overdueTasks").textContent =
+            s.overdue;
+
+        document.getElementById("projectName").textContent =
+            analytics.project.name + " Progress";
+
+        document.getElementById("completionRate").textContent =
+            s.completionRate + "%";
+
+        document.getElementById("progressFill").style.width =
+            s.completionRate + "%";
+
+        renderProjectStatus(
+            projectDetails.project,
+            projectDetails.myRole,
+            s
+        );
+
+        renderMembers(analytics.memberStats || []);
+
+        renderActivity(activity.activities || []);
+
+        analyticsContent.hidden = false;
+        insightsMessage.textContent = "";
+
+    } catch (error) {
+        analyticsContent.hidden = true;
+        insightsMessage.textContent = error.message;
+
+    } finally {
+        isLoadingInsights = false;
+    }
+}
+
+// RENDER TEAM MEMBERS
+
+function renderMembers(members) {
+    const body = document.getElementById("memberStats");
+
+    body.innerHTML = "";
+
+    if (!members.length) {
+        body.innerHTML =
+            '<tr><td colspan="8">No team members found.</td></tr>';
+
+        return;
+    }
+
+    members.forEach(member => {
+        const row = document.createElement("tr");
+
+        [
+            member.name,
+            member.role,
+            member.total,
+            member.completed,
+            member.pending,
+            member.inProgress,
+            member.overdue,
+            member.completionRate + "%"
+        ].forEach(value => {
+            const cell = document.createElement("td");
+
+            cell.textContent = value;
+
+            row.appendChild(cell);
+        });
+
+        body.appendChild(row);
+    });
+}
+
+// RENDER ACTIVITY
+
+function renderActivity(items) {
+    const container =
+        document.getElementById("activityTimeline");
+
+    container.innerHTML = "";
+
+    if (!items.length) {
+        container.textContent =
+            "No activity has been recorded yet.";
+
+        return;
+    }
+
+    items.forEach(entry => {
+        const row = document.createElement("article");
+
+        row.className = "activity-entry";
+
+        const title = document.createElement("strong");
+
+        title.textContent =
+            `${entry.actor?.name || "A team member"} · ${entry.action}`;
+
+        const detail = document.createElement("p");
+
+        detail.textContent =
+            entry.details || entry.task?.title || "";
+
+        const time = document.createElement("small");
+
+        time.textContent =
+            new Date(entry.createdAt).toLocaleString();
+
+        row.append(title, detail, time);
+
+        container.appendChild(row);
+    });
+}
+
+// REFRESH INSIGHTS
+
+function scheduleInsightsRefresh(payload = {}) {
+    if (!selectedProjectId) return;
+
+    const eventProjectId = getId(payload.projectId);
+
+    if (
+        eventProjectId &&
+        eventProjectId !== String(selectedProjectId)
+    ) {
+        return;
+    }
+
+    clearTimeout(refreshTimer);
+
+    refreshTimer = setTimeout(() => {
+        if (!isLoadingInsights && selectedProjectId) {
+            loadInsights(selectedProjectId);
+        }
+    }, 300);
+}
+
+// PROJECT UPDATE
+
+function handleProjectUpdate(event) {
+    const payload = event.detail || {};
+
+    const eventProjectId = getId(
+        payload.projectId || payload.project?._id
+    );
+
+    if (
+        eventProjectId &&
+        selectedProjectId &&
+        eventProjectId !== String(selectedProjectId)
+    ) {
+        return;
+    }
+
+    clearTimeout(refreshTimer);
+
+    refreshTimer = setTimeout(() => {
+        loadProjects(true);
+    }, 300);
+}
+
+// PROJECT REMOVED
+
+function handleProjectRemoved(event) {
+    const payload = event.detail || {};
+
+    const removedProjectId = getId(
+        payload.projectId || payload._id
+    );
+
+    if (
+        removedProjectId &&
+        removedProjectId === String(selectedProjectId)
+    ) {
+        selectedProjectId = "";
+
+        analyticsContent.hidden = true;
+
+        insightsMessage.textContent =
+            "This project is no longer available.";
+
+        loadProjects(false);
+    }
+}
+
+// EVENT LISTENERS
+
+projectSelect.addEventListener("change", () => {
+    loadInsights(projectSelect.value);
+});
+
+completeProjectBtn.addEventListener("click", completeProject);
+
+// CENTRAL REAL-TIME EVENT LISTENERS
+
+[
+    "fixtogether:task-updated",
+    "fixtogether:task-created",
+    "fixtogether:task-deleted",
+    "fixtogether:comment-new",
+    "fixtogether:deadline-updated",
+    "fixtogether:activity-new",
+    "fixtogether:realtime-update"
+].forEach(eventName => {
+    window.addEventListener(eventName, event => {
+        scheduleInsightsRefresh(event.detail || {});
+    });
+});
+
+window.addEventListener(
+    "fixtogether:project-updated",
+    handleProjectUpdate
+);
+
+window.addEventListener(
+    "fixtogether:project-removed",
+    handleProjectRemoved
+);
+
+// INITIAL LOADING
+
+loadProjects();
+
+</script>
+
+</body>
+</html>

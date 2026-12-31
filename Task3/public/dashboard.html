@@ -1,0 +1,472 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard | FixTogether</title>
+<link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+<div class="layout">
+
+<aside class="sidebar">
+    <div class="logo">FixTogether</div>
+
+    <nav class="nav">
+        <a href="/dashboard.html" class="active">Dashboard</a>
+        <a href="/my-projects.html">My Projects</a>
+        <a href="/team-tasks.html">Team Tasks</a>
+        <a href="/tasks.html">Tasks</a>
+        <a href="/kanban.html">Kanban Board</a>
+        <a href="/project-insights.html">Project Insights</a>
+        <a href="/activity.html">Activity Timeline</a>
+        <a href="/notifications.html">Notifications</a>
+        <a href="/my-profile.html">My Profile</a>
+        <a href="/create-project.html">+ Create Project</a>
+        <a href="/manage-project.html">Manage Project</a>
+    </nav>
+
+    <button class="logout" onclick="logout()">Logout</button>
+</aside>
+
+<main>
+
+    <div class="topbar">
+        <h1>Dashboard</h1>
+        <div class="profile" id="profileName">Welcome!</div>
+    </div>
+
+    <div class="welcome">
+        <h2>Let's get things done together.</h2>
+        <p>Small tasks. Shared efforts. Better communities.</p>
+    </div>
+
+    <div class="stats">
+
+        <div class="card">
+            <small>Total Projects</small>
+            <h2 id="totalProjects">0</h2>
+        </div>
+
+        <div class="card">
+            <small>Pending Tasks</small>
+            <h2 id="pendingTasks">0</h2>
+        </div>
+
+        <div class="card">
+            <small>Completed Tasks</small>
+            <h2 id="completedTasks">0</h2>
+        </div>
+
+        <div class="card">
+            <small>Overdue Tasks</small>
+            <h2 id="overdueTasks">0</h2>
+        </div>
+
+    </div>
+
+    <h2 class="section">Overall Project Progress</h2>
+
+    <div class="card">
+        <div id="progressList" class="empty">
+            Loading project progress...
+        </div>
+    </div>
+
+    <h2 class="section">Quick Actions</h2>
+
+    <div class="content-grid">
+
+        <div class="card">
+            <h3>Create Project</h3>
+            <p>Start a new collaborative project.</p>
+            <a href="/create-project.html">Create Project →</a>
+        </div>
+
+        <div class="card">
+            <h3>My Projects</h3>
+            <p>View and manage your projects.</p>
+            <a href="/my-projects.html">View Projects →</a>
+        </div>
+
+        <div class="card">
+            <h3>Team Tasks</h3>
+            <p>View tasks assigned to your team.</p>
+            <a href="/team-tasks.html">View Team Tasks →</a>
+        </div>
+
+        <div class="card">
+            <h3>Kanban Board</h3>
+            <p>Track work visually across task stages.</p>
+            <a href="/kanban.html">Open Board →</a>
+        </div>
+
+        <div class="card">
+            <h3>Project Insights</h3>
+            <p>Explore progress, team workload and activity.</p>
+            <a href="/project-insights.html">View Insights →</a>
+        </div>
+
+        <div class="card">
+            <h3>Activity Timeline</h3>
+            <p>Track recent project actions and team updates.</p>
+            <a href="/activity.html">View Activity →</a>
+        </div>
+
+    </div>
+
+</main>
+</div>
+
+<script>
+
+const token = localStorage.getItem("token");
+const savedUser = localStorage.getItem("user");
+
+if (!token || !savedUser) {
+    window.location.href = "/login.html";
+}
+
+let currentUser = null;
+
+try {
+    currentUser = JSON.parse(savedUser);
+
+    if (!currentUser || !(currentUser._id || currentUser.id)) {
+        throw new Error("Invalid user data");
+    }
+
+} catch (error) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+document.getElementById("profileName").textContent =
+    "Welcome, " + currentUser.name;
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+let dashboardLoading = false;
+let dashboardRefreshPending = false;
+let dashboardRefreshTimer = null;
+
+function getId(value) {
+    if (!value) return null;
+
+    if (typeof value === "object") {
+        return value._id || value.id || null;
+    }
+
+    return value;
+}
+
+
+// LOAD PROJECTS
+
+async function loadProjects() {
+
+    try {
+
+        const response = await fetch("/api/projects", {
+            headers: {
+                "Authorization": "Bearer " + token
+            }
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Unable to load projects");
+        }
+
+        const projects = result.projects || [];
+
+        document.getElementById("totalProjects").textContent =
+            projects.length;
+
+        return projects;
+
+    } catch (error) {
+
+        console.error("Projects error:", error);
+
+        document.getElementById("progressList").textContent =
+            "Unable to load projects.";
+
+        return [];
+
+    }
+
+}
+
+
+// LOAD TASKS FOR ALL PROJECTS
+
+async function loadOverallTaskStats(projects) {
+
+    try {
+
+        const taskResponses = await Promise.all(
+
+            projects.map(async project => {
+
+                const response = await fetch(
+                    `/api/tasks/project/${getId(project)}`,
+                    {
+                        headers: {
+                            "Authorization": "Bearer " + token
+                        }
+                    }
+                );
+
+                if (!response.ok) return [];
+
+                const result = await response.json();
+
+                return result.tasks || [];
+
+            })
+
+        );
+
+        let allTasks = [];
+
+        taskResponses.forEach(tasks => {
+            allTasks.push(...tasks);
+        });
+
+
+        // PENDING TASKS
+
+        const pending = allTasks.filter(task =>
+            task.status !== "Completed" &&
+            task.status !== "Overdue"
+        ).length;
+
+
+        // COMPLETED TASKS
+
+        const completed = allTasks.filter(task =>
+            task.status === "Completed"
+        ).length;
+
+
+        // OVERDUE TASKS
+
+        const overdue = allTasks.filter(task =>
+            task.status === "Overdue"
+        ).length;
+
+
+        document.getElementById("pendingTasks").textContent =
+            pending;
+
+        document.getElementById("completedTasks").textContent =
+            completed;
+
+        document.getElementById("overdueTasks").textContent =
+            overdue;
+
+
+        // PROJECT-WISE PROGRESS
+
+        const progressList = document.getElementById("progressList");
+
+        progressList.innerHTML = "";
+
+        if (projects.length === 0) {
+
+            progressList.textContent =
+                "No projects available. Create your first project!";
+
+            return;
+
+        }
+
+
+        projects.forEach((project, index) => {
+
+            const tasks = taskResponses[index];
+
+            const total = tasks.length;
+
+            const completedTasks = tasks.filter(task =>
+                task.status === "Completed"
+            ).length;
+
+            const percentage = total === 0
+                ? 0
+                : Math.round((completedTasks / total) * 100);
+
+
+            const projectCard = document.createElement("div");
+
+            projectCard.style.padding = "18px";
+            projectCard.style.marginTop = "15px";
+            projectCard.style.border = "1px solid #E2D2B4";
+            projectCard.style.borderRadius = "12px";
+            projectCard.style.background = "#FFFCF6";
+
+
+            const heading = document.createElement("h3");
+
+            heading.textContent = project.name;
+
+
+            const details = document.createElement("p");
+
+            details.textContent =
+                `${completedTasks} of ${total} tasks completed`;
+
+
+            const percentageText = document.createElement("p");
+
+            percentageText.textContent = percentage + "% completed";
+
+            percentageText.style.fontWeight = "bold";
+            percentageText.style.color = "#92764F";
+
+
+            const progressBar = document.createElement("div");
+
+            progressBar.style.width = "100%";
+            progressBar.style.height = "10px";
+            progressBar.style.background = "#E7E0D4";
+            progressBar.style.borderRadius = "10px";
+            progressBar.style.overflow = "hidden";
+
+
+            const progressFill = document.createElement("div");
+
+            progressFill.style.width = percentage + "%";
+            progressFill.style.height = "100%";
+            progressFill.style.background = "#B49A70";
+            progressFill.style.borderRadius = "10px";
+            progressFill.style.transition = "width 0.4s ease";
+
+
+            progressBar.appendChild(progressFill);
+
+            projectCard.append(
+                heading,
+                details,
+                percentageText,
+                progressBar
+            );
+
+            progressList.appendChild(projectCard);
+
+        });
+
+    } catch (error) {
+
+        console.error("Overall task stats error:", error);
+
+        document.getElementById("progressList").textContent =
+            "Unable to load project progress.";
+
+    }
+
+}
+
+
+// LOAD DASHBOARD
+
+async function loadDashboard() {
+
+    if (dashboardLoading) {
+        dashboardRefreshPending = true;
+        return;
+    }
+
+    dashboardLoading = true;
+
+    try {
+
+        const projects = await loadProjects();
+
+        await loadOverallTaskStats(projects);
+
+    } finally {
+
+        dashboardLoading = false;
+
+        if (dashboardRefreshPending) {
+            dashboardRefreshPending = false;
+            loadDashboard();
+        }
+
+    }
+
+}
+
+
+// DEBOUNCED REAL-TIME REFRESH
+
+function scheduleDashboardRefresh() {
+
+    clearTimeout(dashboardRefreshTimer);
+
+    dashboardRefreshTimer = setTimeout(() => {
+        loadDashboard();
+    }, 350);
+
+}
+
+
+// CENTRAL SOCKET.IO CONNECTION
+
+</script>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+
+// LISTEN FOR LIVE UPDATES
+
+window.addEventListener("fixtogether:connected", () => {
+    loadDashboard();
+});
+
+window.addEventListener("fixtogether:project-updated", () => {
+    scheduleDashboardRefresh();
+});
+
+window.addEventListener("fixtogether:project-removed", () => {
+    scheduleDashboardRefresh();
+});
+
+window.addEventListener("fixtogether:task-updated", () => {
+    scheduleDashboardRefresh();
+});
+
+window.addEventListener("fixtogether:task-created", () => {
+    scheduleDashboardRefresh();
+});
+
+window.addEventListener("fixtogether:task-deleted", () => {
+    scheduleDashboardRefresh();
+});
+
+window.addEventListener("fixtogether:deadline-updated", () => {
+    scheduleDashboardRefresh();
+});
+
+window.addEventListener("fixtogether:activity-new", () => {
+    scheduleDashboardRefresh();
+});
+
+loadDashboard();
+
+</script>
+
+</body>
+</html>

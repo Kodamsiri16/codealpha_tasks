@@ -1,0 +1,362 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Profile | FixTogether</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+
+    <div class="dashboard-container profile-layout">
+
+        <aside class="sidebar">
+            <h2 class="logo">FixTogether</h2>
+
+            <nav>
+                <a href="/dashboard.html">Dashboard</a>
+                <a href="/my-projects.html">My Projects</a>
+                <a href="/team-tasks.html">Team Tasks</a>
+                <a href="#">Notifications</a>
+                <a href="/my-profile.html" class="active">My Profile</a>
+                <a href="/create-project.html">Create Project</a>
+                <a href="/manage-project.html">Manage Project</a>
+            </nav>
+        </aside>
+
+        <main class="main-content profile-page">
+
+            <div class="page-header">
+                <h1>My Profile</h1>
+                <p>Manage your personal information and profile picture.</p>
+            </div>
+
+            <section class="profile-card">
+
+                <div class="profile-photo-section">
+
+                    <div class="profile-photo-wrapper">
+                        <img
+                            id="profilePreview"
+                            src=""
+                            alt="Profile Picture"
+                            class="profile-photo"
+                            hidden
+                        >
+
+                        <div id="photoPlaceholder" class="profile-placeholder">
+                            <span id="profileInitial">U</span>
+                        </div>
+                    </div>
+
+                    <h2 id="profileNameHeading">Your Name</h2>
+
+                    <p class="profile-photo-text">
+                        Upload a profile picture
+                    </p>
+
+                    <div class="profile-photo-actions">
+
+                        <input
+                            type="file"
+                            id="photoInput"
+                            accept="image/*"
+                            hidden
+                        >
+
+                        <button
+                            type="button"
+                            id="choosePhotoBtn"
+                            class="profile-button"
+                        >
+                            Choose Photo
+                        </button>
+
+                        <button
+                            type="button"
+                            id="removePhotoBtn"
+                            class="profile-button secondary-button"
+                        >
+                            Remove Photo
+                        </button>
+
+                    </div>
+
+                    <p class="profile-help-text">
+                        JPG, PNG or other image formats. Maximum size: 3 MB.
+                    </p>
+
+                </div>
+
+                <div class="profile-divider"></div>
+
+                <div class="profile-information">
+
+                    <h2>Personal Information</h2>
+
+                    <form id="profileForm">
+
+                        <div class="profile-form-group">
+                            <label for="fullName">Full Name</label>
+                            <input
+                                type="text"
+                                id="fullName"
+                                placeholder="Enter your full name"
+                                required
+                            >
+                        </div>
+
+                        <div class="profile-form-group">
+                            <label for="email">Email Address</label>
+                            <input
+                                type="email"
+                                id="email"
+                                placeholder="Your email address"
+                                readonly
+                            >
+                        </div>
+
+                        <button type="submit" class="profile-button save-profile-btn">
+                            Save Changes
+                        </button>
+
+                    </form>
+
+                    <p id="profileMessage" class="profile-message"></p>
+
+                </div>
+
+                <div class="profile-divider"></div>
+
+                <div class="profile-password-section">
+
+                    <div>
+                        <h2>Account Security</h2>
+                        <p>Keep your account secure by updating your password.</p>
+                    </div>
+
+                    <a href="/change-password.html" class="profile-button">
+                        Change Password
+                    </a>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script>
+        const token = localStorage.getItem("token");
+
+        const profileForm = document.getElementById("profileForm");
+        const fullNameInput = document.getElementById("fullName");
+        const emailInput = document.getElementById("email");
+
+        const profilePreview = document.getElementById("profilePreview");
+        const photoPlaceholder = document.getElementById("photoPlaceholder");
+        const profileInitial = document.getElementById("profileInitial");
+
+        const profileNameHeading = document.getElementById("profileNameHeading");
+        const photoInput = document.getElementById("photoInput");
+
+        const profileMessage = document.getElementById("profileMessage");
+
+        const choosePhotoBtn = document.getElementById("choosePhotoBtn");
+        const removePhotoBtn = document.getElementById("removePhotoBtn");
+
+        if (!token) {
+            window.location.href = "/login.html";
+        }
+
+        function showMessage(message, isError = false) {
+            profileMessage.textContent = message;
+            profileMessage.classList.toggle("error", isError);
+            profileMessage.classList.toggle("success", !isError);
+        }
+
+        function displayProfilePhoto(photo, name) {
+            if (photo) {
+                profilePreview.src = photo;
+                profilePreview.hidden = false;
+                photoPlaceholder.hidden = true;
+            } else {
+                profilePreview.src = "";
+                profilePreview.hidden = true;
+                photoPlaceholder.hidden = false;
+
+                profileInitial.textContent =
+                    name ? name.charAt(0).toUpperCase() : "U";
+            }
+        }
+
+        async function loadProfile() {
+            try {
+                const response = await fetch("/api/auth/profile", {
+                    method: "GET",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Unable to load profile.");
+                }
+
+                const user = data.user;
+
+                fullNameInput.value = user.name || "";
+                emailInput.value = user.email || "";
+                profileNameHeading.textContent = user.name || "Your Name";
+
+                displayProfilePhoto(user.profileImage, user.name);
+
+                localStorage.setItem("user", JSON.stringify(user));
+
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        }
+
+        profileForm.addEventListener("submit", async function(event) {
+            event.preventDefault();
+
+            const name = fullNameInput.value.trim();
+
+            if (!name) {
+                showMessage("Please enter your full name.", true);
+                return;
+            }
+
+            try {
+                const response = await fetch("/api/auth/profile", {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "Authorization": "Bearer " + token
+                    },
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Unable to update profile.");
+                }
+
+                profileNameHeading.textContent = data.user.name;
+                profileInitial.textContent = data.user.name.charAt(0).toUpperCase();
+
+                const oldUser = JSON.parse(localStorage.getItem("user") || "{}");
+
+                localStorage.setItem("user", JSON.stringify({
+                    ...oldUser,
+                    ...data.user
+                }));
+
+                showMessage("Profile updated successfully!");
+
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        });
+
+        choosePhotoBtn.addEventListener("click", function() {
+            photoInput.click();
+        });
+
+        photoInput.addEventListener("change", async function() {
+            const file = photoInput.files[0];
+
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                showMessage("Please select an image file.", true);
+                photoInput.value = "";
+                return;
+            }
+
+            if (file.size > 3 * 1024 * 1024) {
+                showMessage("Image size must be less than 3 MB.", true);
+                photoInput.value = "";
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append("profileImage", file);
+
+            try {
+                const response = await fetch("/api/auth/profile/photo", {
+                    method: "POST",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    },
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Photo upload failed.");
+                }
+
+                const photo = data.user.profileImage;
+
+                displayProfilePhoto(photo, fullNameInput.value);
+
+                const oldUser = JSON.parse(localStorage.getItem("user") || "{}");
+
+                localStorage.setItem("user", JSON.stringify({
+                    ...oldUser,
+                    ...data.user
+                }));
+
+                showMessage("Profile picture uploaded successfully!");
+
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+
+            photoInput.value = "";
+        });
+
+        removePhotoBtn.addEventListener("click", async function() {
+            try {
+                const response = await fetch("/api/auth/profile/photo", {
+                    method: "DELETE",
+                    headers: {
+                        "Authorization": "Bearer " + token
+                    }
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.message || "Unable to remove photo.");
+                }
+
+                displayProfilePhoto("", fullNameInput.value);
+
+                const oldUser = JSON.parse(localStorage.getItem("user") || "{}");
+
+                localStorage.setItem("user", JSON.stringify({
+                    ...oldUser,
+                    ...data.user
+                }));
+
+                showMessage("Profile picture removed successfully!");
+
+            } catch (error) {
+                showMessage(error.message, true);
+            }
+        });
+
+        loadProfile();
+    </script>
+
+</body>
+</html>

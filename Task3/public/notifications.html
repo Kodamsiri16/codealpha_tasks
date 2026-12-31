@@ -1,0 +1,370 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications | FixTogether</title>
+    <link rel="stylesheet" href="/css/style.css">
+
+    <style>
+        .notification-type {
+            display: inline-block;
+            padding: 5px 12px;
+            margin-bottom: 10px;
+            border-radius: 20px;
+            background: #e8f0e9;
+            color: #285c3b;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .project-completed {
+            border-left: 5px solid #2e8b57;
+            background: #f1f8f2;
+        }
+
+        .project-completed .notification-type {
+            background: #d7efdc;
+            color: #176b36;
+        }
+
+        .project-deleted {
+            border-left: 5px solid #c0392b;
+            background: #fff4f2;
+        }
+
+        .project-deleted .notification-type {
+            background: #f9dcd7;
+            color: #a93226;
+        }
+
+        .notification-message {
+            margin: 8px 0;
+        }
+
+        .notification-date {
+            display: block;
+            margin: 8px 0;
+            color: #777;
+        }
+
+        .notification-link {
+            display: inline-block;
+            margin-top: 8px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="layout">
+    <aside class="sidebar">
+        <div class="logo">FixTogether</div>
+
+        <nav class="nav">
+            <a href="/dashboard.html">Dashboard</a>
+            <a href="/my-projects.html">My Projects</a>
+            <a href="/team-tasks.html">Team Tasks</a>
+            <a href="/tasks.html">Project Tasks</a>
+            <a href="/notifications.html" class="active">Notifications</a>
+            <a href="/my-profile.html">My Profile</a>
+            <a href="/create-project.html">+ Create Project</a>
+            <a href="/manage-project.html">Manage Project</a>
+        </nav>
+
+        <button class="logout" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="task-page">
+        <div class="topbar">
+            <h1>Notifications</h1>
+            <div class="profile" id="profileName">Welcome!</div>
+        </div>
+
+        <div class="welcome">
+            <h2>Stay updated.</h2>
+            <p>See your task assignments, comments and project updates.</p>
+        </div>
+
+        <div class="card">
+            <p id="unreadCount"></p>
+
+            <button id="readAllButton" type="button">
+                Mark All as Read
+            </button>
+
+            <div id="notificationList">
+                Loading notifications...
+            </div>
+        </div>
+    </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+"use strict";
+
+const token = localStorage.getItem("token");
+const savedUser = localStorage.getItem("user");
+
+if (!token || !savedUser) {
+    window.location.href = "/login.html";
+}
+
+let currentUser;
+
+try {
+    currentUser = JSON.parse(savedUser);
+
+    if (!currentUser) {
+        throw new Error("Invalid user");
+    }
+} catch (error) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+document.getElementById("profileName").textContent =
+    "Welcome, " + (currentUser.name || "User");
+
+const notificationList =
+    document.getElementById("notificationList");
+
+const unreadCountElement =
+    document.getElementById("unreadCount");
+
+const readAllButton =
+    document.getElementById("readAllButton");
+
+let notificationRefreshTimer = null;
+let isLoadingNotifications = false;
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+            ...(options.headers || {})
+        }
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+        throw new Error(data.message || "Request failed.");
+    }
+
+    return data;
+}
+
+function getNotificationDestination(notification) {
+    const projectId = notification.project?._id;
+    const taskId = notification.task?._id;
+
+    // Deleted project should not open a deleted project page
+    if (notification.type === "Project Deleted") {
+        return "/dashboard.html";
+    }
+
+    if (notification.type === "Project Completed" && projectId) {
+        return `/project-insights.html?projectId=${encodeURIComponent(projectId)}`;
+    }
+
+    if (taskId && projectId) {
+        return `/tasks.html?projectId=${encodeURIComponent(projectId)}&taskId=${encodeURIComponent(taskId)}`;
+    }
+
+    if (projectId) {
+        return `/project-insights.html?projectId=${encodeURIComponent(projectId)}`;
+    }
+
+    return "/dashboard.html";
+}
+
+async function markNotificationAsRead(notificationId) {
+    await apiRequest(
+        `/api/notifications/${notificationId}/read`,
+        { method: "PATCH" }
+    );
+}
+
+function renderNotifications(notifications, unreadCount) {
+    notificationList.innerHTML = "";
+
+    unreadCountElement.textContent =
+        "Unread notifications: " + unreadCount;
+
+    readAllButton.disabled = unreadCount === 0;
+
+    if (!notifications.length) {
+        notificationList.textContent =
+            "You have no notifications yet.";
+        return;
+    }
+
+    notifications.forEach(notification => {
+        const item = document.createElement("div");
+        item.className = "task-item";
+
+        if (!notification.isRead) {
+            item.classList.add("my-task");
+        }
+
+        if (notification.type === "Project Completed") {
+            item.classList.add("project-completed");
+        }
+
+        if (notification.type === "Project Deleted") {
+            item.classList.add("project-deleted");
+        }
+
+        const type = document.createElement("span");
+        type.className = "notification-type";
+        type.textContent = notification.type || "Notification";
+
+        const message = document.createElement("p");
+        message.className = "notification-message";
+        message.textContent = notification.message;
+
+        const date = document.createElement("small");
+        date.className = "notification-date";
+        date.textContent =
+            new Date(notification.createdAt).toLocaleString();
+
+        const openLink = document.createElement("a");
+        openLink.className = "notification-link";
+        openLink.href = getNotificationDestination(notification);
+
+        if (notification.type === "Project Deleted") {
+            openLink.textContent = "Go to Dashboard";
+        } else if (notification.type === "Project Completed") {
+            openLink.textContent = "View Completed Project";
+        } else if (notification.task?._id) {
+            openLink.textContent = "Open Task";
+        } else if (notification.project?._id) {
+            openLink.textContent = "Open Project";
+        } else {
+            openLink.textContent = "Open Dashboard";
+        }
+
+        openLink.addEventListener("click", async event => {
+            event.preventDefault();
+
+            const destination = openLink.href;
+
+            try {
+                if (!notification.isRead) {
+                    await markNotificationAsRead(notification._id);
+                }
+
+                window.location.href = destination;
+
+            } catch (error) {
+                alert(error.message);
+            }
+        });
+
+        item.append(type, message, date, openLink);
+
+        if (!notification.isRead) {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = "Mark as Read";
+
+            button.addEventListener("click", async () => {
+                button.disabled = true;
+
+                try {
+                    await markNotificationAsRead(notification._id);
+                    await loadNotifications();
+
+                } catch (error) {
+                    button.disabled = false;
+                    alert(error.message);
+                }
+            });
+
+            item.appendChild(button);
+        }
+
+        notificationList.appendChild(item);
+    });
+}
+
+async function loadNotifications() {
+    if (isLoadingNotifications) return;
+
+    isLoadingNotifications = true;
+
+    try {
+        const result = await apiRequest("/api/notifications");
+
+        renderNotifications(
+            result.notifications || [],
+            result.unreadCount || 0
+        );
+
+    } catch (error) {
+        notificationList.textContent = error.message;
+
+    } finally {
+        isLoadingNotifications = false;
+    }
+}
+
+readAllButton.addEventListener("click", async () => {
+    readAllButton.disabled = true;
+
+    try {
+        await apiRequest("/api/notifications/read-all", {
+            method: "PATCH"
+        });
+
+        await loadNotifications();
+
+    } catch (error) {
+        readAllButton.disabled = false;
+        alert(error.message);
+    }
+});
+
+function scheduleNotificationRefresh() {
+    clearTimeout(notificationRefreshTimer);
+
+    notificationRefreshTimer = setTimeout(() => {
+        loadNotifications();
+    }, 250);
+}
+
+window.addEventListener(
+    "fixtogether:notification-new",
+    scheduleNotificationRefresh
+);
+
+window.addEventListener(
+    "fixtogether:notification-read",
+    scheduleNotificationRefresh
+);
+
+window.addEventListener(
+    "fixtogether:notification-read-all",
+    scheduleNotificationRefresh
+);
+
+loadNotifications();
+
+</script>
+
+</body>
+</html>

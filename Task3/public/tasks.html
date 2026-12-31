@@ -1,0 +1,1814 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Project Tasks | FixTogether</title>
+<link rel="stylesheet" href="/css/style.css">
+
+<style>
+.notification-target {
+    outline: 3px solid #71816c !important;
+    box-shadow: 0 0 0 5px rgba(113, 129, 108, 0.18) !important;
+    border-radius: 12px;
+    scroll-margin-top: 110px;
+    position: relative;
+    z-index: 2;
+}
+
+.attachment-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 12px 0;
+}
+
+.attachment-preview {
+    width: 100%;
+    margin: 12px 0 18px;
+}
+
+.attachment-preview img {
+    display: block;
+    max-width: 100%;
+    max-height: 450px;
+    object-fit: contain;
+    border-radius: 10px;
+    border: 1px solid #ddd;
+    background: #fff;
+}
+
+.attachment-preview iframe {
+    width: 100%;
+    height: 500px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+    background: #fff;
+}
+
+.preview-button {
+    background: #71816c;
+    color: white;
+}
+
+.remove-attachment-button {
+    background: #b94a48;
+    color: white;
+}
+
+.preview-message {
+    font-size: 13px;
+    margin: 8px 0;
+}
+
+/* REASSIGN MODAL */
+
+.reassign-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(35, 43, 36, 0.58);
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 99999;
+    padding: 18px;
+    box-sizing: border-box;
+}
+
+.reassign-modal {
+    background: #ffffff;
+    padding: 26px;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, 0.2);
+    box-sizing: border-box;
+    font-family: inherit;
+    animation: reassignModalShow 0.2s ease-out;
+}
+
+@keyframes reassignModalShow {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.reassign-modal h3 {
+    color: #354b3d;
+    font-size: 20px;
+    font-weight: 700;
+    margin: 0 0 8px;
+}
+
+.reassign-modal p {
+    color: #62685f;
+    font-size: 14px;
+    line-height: 1.6;
+    margin: 0 0 16px;
+    overflow-wrap: anywhere;
+}
+
+.reassign-modal select {
+    display: block;
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 38px 11px 13px;
+    margin: 12px 0 18px;
+    border: 1px solid #cbd2c7;
+    border-radius: 9px;
+    background-color: #fbfcf9;
+    color: #354b3d;
+    font-family: inherit;
+    font-size: 14px;
+    outline: none;
+    cursor: pointer;
+    box-sizing: border-box;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.reassign-modal select:focus {
+    border-color: #71816c;
+    box-shadow: 0 0 0 3px rgba(113, 129, 108, 0.16);
+}
+
+.reassign-modal select option {
+    background: #ffffff;
+    color: #354b3d;
+    padding: 10px;
+}
+
+.reassign-modal-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.reassign-modal-actions button {
+    min-height: 40px;
+    padding: 10px 17px;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s,
+                border-color 0.2s, transform 0.2s;
+}
+
+.reassign-modal-actions button:first-child {
+    background: #f0f1ec;
+    color: #4d584c;
+    border-color: #d9ddd5;
+}
+
+.reassign-modal-actions button:first-child:hover {
+    background: #e3e6df;
+    border-color: #c4cbbf;
+}
+
+.reassign-modal-actions button:last-child {
+    background: #354b3d;
+    color: #ffffff;
+    border-color: #354b3d;
+}
+
+.reassign-modal-actions button:last-child:hover {
+    background: #71816c;
+    border-color: #71816c;
+    transform: translateY(-1px);
+}
+
+.reassign-modal-actions button:active {
+    transform: scale(0.97);
+}
+
+.reassign-modal-actions button:focus-visible {
+    outline: 3px solid rgba(113, 129, 108, 0.3);
+    outline-offset: 2px;
+}
+
+@media (max-width: 480px) {
+    .reassign-modal {
+        padding: 21px;
+        max-width: 100%;
+    }
+
+    .reassign-modal h3 {
+        font-size: 18px;
+    }
+
+    .reassign-modal-actions {
+        flex-direction: column-reverse;
+        align-items: stretch;
+    }
+
+    .reassign-modal-actions button {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+        <div class="logo">FixTogether</div>
+
+        <nav class="nav">
+            <a href="/dashboard.html">Dashboard</a>
+            <a href="/my-projects.html">My Projects</a>
+            <a href="/kanban.html">Kanban Board</a>
+            <a href="/project-insights.html">Project Insights</a>
+            <a href="/team-tasks.html">Team Tasks</a>
+            <a href="/tasks.html" class="active">Project Tasks</a>
+            <a href="/notifications.html">Notifications</a>
+            <a href="/my-profile.html">My Profile</a>
+            <a href="/create-project.html">+ Create Project</a>
+            <a href="/manage-project.html">Manage Project</a>
+        </nav>
+
+        <button class="logout" onclick="logout()">Logout</button>
+    </aside>
+
+    <main class="task-page">
+
+        <div class="topbar">
+            <h1>Project Tasks</h1>
+            <div class="profile" id="profileName">Welcome!</div>
+        </div>
+
+        <div class="welcome">
+            <h2>Plan. Assign. Complete.</h2>
+            <p>View your team's tasks, track progress and work together.</p>
+        </div>
+
+        <div class="card">
+            <h3>Select Project</h3>
+
+            <select id="projectSelect" class="filter-control">
+                <option value="">Loading projects...</option>
+            </select>
+
+            <p id="projectMessage" class="task-message"></p>
+        </div>
+
+        <div class="card create-task-card" id="createTaskCard">
+            <h3>Create New Task</h3>
+
+            <form id="taskForm" class="task-form">
+                <input type="text" id="taskTitle"
+                    placeholder="Task title" required>
+
+                <select id="assignedTo" required>
+                    <option value="">Select project member</option>
+                </select>
+
+                <textarea id="taskDescription" class="full"
+                    placeholder="Task description"></textarea>
+
+                <input type="date" id="dueDate">
+
+                <select id="priority">
+                    <option value="Low">Low Priority</option>
+                    <option value="Medium" selected>Medium Priority</option>
+                    <option value="High">High Priority</option>
+                </select>
+
+                <button type="submit" class="task-button full">
+                    Create Task
+                </button>
+            </form>
+
+            <p id="formMessage" class="task-message"></p>
+        </div>
+
+        <h2 class="section task-section-heading">Project Tasks</h2>
+
+        <div class="card">
+            <div class="task-filters">
+                <input type="search" id="taskSearch"
+                    class="filter-control"
+                    placeholder="Search tasks or assignee...">
+
+                <select id="statusFilter" class="filter-control">
+                    <option value="All">All Statuses</option>
+                    <option value="To Do">To Do</option>
+                    <option value="In Progress">In Progress</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Overdue">Overdue</option>
+                </select>
+            </div>
+
+            <p id="taskCount" class="task-message"></p>
+
+            <div id="taskList">
+                Select a project to view tasks.
+            </div>
+        </div>
+
+    </main>
+</div>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/main.js"></script>
+
+<script>
+
+const token = localStorage.getItem("token");
+const savedUser = localStorage.getItem("user");
+
+const urlParams = new URLSearchParams(window.location.search);
+const requestedProjectId = urlParams.get("projectId");
+const requestedTaskId = urlParams.get("taskId");
+
+if (!token || !savedUser) {
+    window.location.href = "/login.html";
+}
+
+let currentUser = null;
+
+try {
+    currentUser = JSON.parse(savedUser);
+
+    if (!currentUser || !(currentUser._id || currentUser.id)) {
+        throw new Error("Invalid user");
+    }
+} catch (error) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+const currentUserId = String(currentUser._id || currentUser.id);
+
+document.getElementById("profileName").textContent =
+    "Welcome, " + (currentUser.name || "User");
+
+function logout() {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/login.html";
+}
+
+function getId(value) {
+    if (!value) return "";
+
+    if (typeof value === "object") {
+        return String(value._id || value.id || "");
+    }
+
+    return String(value);
+}
+
+function isAssignedToMe(task) {
+    return getId(task.assignedTo) === currentUserId;
+}
+
+function canRemoveAttachment(file) {
+    const isOwner = selectedRole === "Owner";
+    const isUploader = getId(file.uploadedBy) === currentUserId;
+
+    return isOwner || isUploader;
+}
+
+const projectSelect = document.getElementById("projectSelect");
+const assignedTo = document.getElementById("assignedTo");
+const taskList = document.getElementById("taskList");
+const createTaskCard = document.getElementById("createTaskCard");
+const taskSearch = document.getElementById("taskSearch");
+const statusFilter = document.getElementById("statusFilter");
+
+let projects = [];
+let selectedProject = null;
+let selectedRole = "Member";
+let allTasks = [];
+
+let isLoadingTasks = false;
+let refreshPending = false;
+let refreshTimer = null;
+
+let requestedTaskScrolled = false;
+let requestedTaskFinalScrollDone = false;
+
+const attachmentPreviewUrls = new Set();
+
+async function apiRequest(url, options = {}) {
+    const response = await fetch(url, {
+        ...options,
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token,
+            ...(options.headers || {})
+        }
+    });
+
+    const result = await response.json();
+
+    if (!response.ok) {
+        throw new Error(result.message || "Something went wrong.");
+    }
+
+    return result;
+}
+
+
+// LOAD PROJECTS
+
+async function loadProjects() {
+    try {
+        const result = await apiRequest("/api/projects");
+
+        projects = result.projects || [];
+
+        const previousProjectId = selectedProject
+            ? String(selectedProject._id)
+            : (requestedProjectId || projectSelect.value);
+
+        projectSelect.innerHTML =
+            '<option value="">Choose a project</option>';
+
+        projects.forEach(project => {
+            const option = document.createElement("option");
+            option.value = project._id;
+            option.textContent = project.name;
+            projectSelect.appendChild(option);
+        });
+
+        if (projects.length === 0) {
+            selectedProject = null;
+            allTasks = [];
+
+            projectSelect.innerHTML =
+                '<option value="">No projects found</option>';
+
+            createTaskCard.style.display = "none";
+            taskList.textContent = "Create or join a project first.";
+            return;
+        }
+
+        const updatedProject = projects.find(project =>
+            String(project._id) === previousProjectId
+        );
+
+        if (updatedProject) {
+            projectSelect.value = previousProjectId;
+            selectedProject = updatedProject;
+
+            selectedRole = getRole(updatedProject);
+
+            loadProjectMembers(updatedProject);
+
+            createTaskCard.style.display =
+                ["Owner", "Manager"].includes(selectedRole)
+                    ? "block"
+                    : "none";
+
+            document.getElementById("projectMessage").textContent =
+                "Your role in this project: " + selectedRole;
+
+            if (requestedProjectId &&
+                String(updatedProject._id) === String(requestedProjectId)) {
+                await loadTasks(updatedProject._id);
+            }
+        } else if (selectedProject) {
+            selectedProject = null;
+            allTasks = [];
+
+            projectSelect.value = "";
+            createTaskCard.style.display = "none";
+
+            taskList.textContent =
+                "This project is no longer available to you.";
+        } else if (requestedProjectId) {
+            selectedProject = null;
+            allTasks = [];
+
+            createTaskCard.style.display = "none";
+
+            taskList.textContent =
+                "The project from this notification is not available to you.";
+        }
+    } catch (error) {
+        projectSelect.innerHTML =
+            '<option value="">Unable to load projects</option>';
+
+        taskList.textContent = error.message;
+    }
+}
+
+
+// FIND USER ROLE
+
+function getRole(project) {
+    const ownerId = getId(project.owner);
+
+    if (ownerId === currentUserId) {
+        return "Owner";
+    }
+
+    const membership = (project.members || []).find(member => {
+        const memberId = getId(member.user);
+        return memberId === currentUserId;
+    });
+
+    return membership ? membership.role : "Member";
+}
+
+
+// LOAD PROJECT MEMBERS
+
+function loadProjectMembers(project) {
+    assignedTo.innerHTML =
+        '<option value="">Select project member</option>';
+
+    const owner = project.owner;
+
+    if (owner && typeof owner === "object") {
+        const ownerOption = document.createElement("option");
+
+        ownerOption.value = getId(owner);
+        ownerOption.textContent =
+            (owner.name || owner.email || "Project Owner") + " (Owner)";
+
+        assignedTo.appendChild(ownerOption);
+    }
+
+    (project.members || []).forEach(member => {
+        const memberId = getId(member.user);
+
+        if (!memberId) return;
+
+        const memberName =
+            member.user?.name ||
+            member.user?.email ||
+            "Project member";
+
+        const option = document.createElement("option");
+
+        option.value = memberId;
+        option.textContent = memberName;
+
+        assignedTo.appendChild(option);
+    });
+}
+
+
+// PROJECT SELECTION
+
+projectSelect.addEventListener("change", async () => {
+    const projectId = projectSelect.value;
+
+    selectedProject = projects.find(project =>
+        String(project._id) === String(projectId)
+    );
+
+    allTasks = [];
+
+    taskSearch.value = "";
+    statusFilter.value = "All";
+
+    document.getElementById("taskCount").textContent = "";
+
+    if (!selectedProject) {
+        createTaskCard.style.display = "none";
+        taskList.textContent = "Select a project to view tasks.";
+        return;
+    }
+
+    selectedRole = getRole(selectedProject);
+
+    loadProjectMembers(selectedProject);
+
+    createTaskCard.style.display =
+        ["Owner", "Manager"].includes(selectedRole)
+            ? "block"
+            : "none";
+
+    document.getElementById("projectMessage").textContent =
+        "Your role in this project: " + selectedRole;
+
+    await loadTasks(projectId);
+});
+
+
+// STATUS CLASS
+
+function getStatusClass(status) {
+    if (status === "Completed") return "completed";
+    if (status === "In Progress") return "progress";
+    if (status === "Overdue") return "overdue";
+
+    return "todo";
+}
+
+
+// ADD COMMENT
+
+async function addTaskComment(taskId, message, container) {
+    try {
+        await apiRequest(
+            `/api/tasks/${taskId}/comments`,
+            {
+                method: "POST",
+                body: JSON.stringify({ message })
+            }
+        );
+
+        container.querySelector("input").value = "";
+
+        await loadTaskComments(taskId, container);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// LOAD COMMENTS
+
+async function loadTaskComments(taskId, container) {
+    try {
+        const result = await apiRequest(
+            `/api/tasks/${taskId}/comments`
+        );
+
+        container.innerHTML = "";
+
+        const heading = document.createElement("h4");
+        heading.textContent = "Comments";
+
+        container.appendChild(heading);
+
+        (result.comments || []).forEach(comment => {
+            const line = document.createElement("p");
+
+            line.textContent =
+                `${comment.user?.name || "Member"}: ${comment.message}`;
+
+            container.appendChild(line);
+        });
+
+        const form = document.createElement("form");
+        const input = document.createElement("input");
+        const button = document.createElement("button");
+
+        input.type = "text";
+        input.placeholder = "Write a comment...";
+        input.required = true;
+
+        button.type = "submit";
+        button.textContent = "Comment";
+
+        form.append(input, button);
+
+        form.addEventListener("submit", event => {
+            event.preventDefault();
+
+            addTaskComment(
+                taskId,
+                input.value.trim(),
+                container
+            );
+        });
+
+        container.appendChild(form);
+    } catch (error) {
+        container.textContent = error.message;
+    }
+}
+
+
+// EDIT TASK DETAILS
+
+async function editTask(task) {
+    const title = prompt("Task title:", task.title);
+    if (title === null) return;
+
+    const description = prompt(
+        "Task description:",
+        task.description || ""
+    );
+
+    if (description === null) return;
+
+    const priority = prompt(
+        "Priority: Low, Medium or High",
+        task.priority || "Medium"
+    );
+
+    if (priority === null) return;
+
+    const dueDate = prompt(
+        "Deadline (YYYY-MM-DD). Leave empty for no deadline:",
+        task.dueDate ? task.dueDate.substring(0, 10) : ""
+    );
+
+    if (dueDate === null) return;
+
+    try {
+        await apiRequest(`/api/tasks/${task._id}/edit`, {
+            method: "PATCH",
+            body: JSON.stringify({
+                title,
+                description,
+                priority,
+                dueDate
+            })
+        });
+
+        alert("Task updated successfully.");
+
+        await loadTasks(selectedProject._id);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// SUBMIT DEADLINE REASON
+
+async function submitDeadlineReason(task) {
+    const reason = prompt(
+        "Explain why this task was not completed before the deadline:"
+    );
+
+    if (!reason || !reason.trim()) return;
+
+    try {
+        const result = await apiRequest(
+            `/api/tasks/${task._id}/deadline-reason`,
+            {
+                method: "POST",
+                body: JSON.stringify({ reason })
+            }
+        );
+
+        alert(result.message);
+
+        await loadTasks(selectedProject._id);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// REVIEW DEADLINE REASON
+
+async function reviewDeadlineReason(task, action) {
+    let body = {
+        action,
+        reviewMessage: ""
+    };
+
+    if (action === "extend") {
+        const newDueDate = prompt(
+            "Enter the new deadline (YYYY-MM-DD):"
+        );
+
+        if (!newDueDate) return;
+
+        body.newDueDate = newDueDate;
+        body.reviewMessage =
+            "Deadline extended after reviewing reason.";
+    }
+
+    if (action === "reassign") {
+        const members = (selectedProject.members || [])
+            .filter(member => {
+                const memberId = getId(member.user);
+
+                return memberId &&
+                    memberId !== getId(task.assignedTo);
+            });
+
+        if (!members.length) {
+            alert(
+                "There is no other project member to assign this task to."
+            );
+            return;
+        }
+
+        const overlay = document.createElement("div");
+        overlay.className = "reassign-overlay";
+
+        const modal = document.createElement("div");
+        modal.className = "reassign-modal";
+
+        const heading = document.createElement("h3");
+        heading.textContent = "Reassign Task";
+
+        const description = document.createElement("p");
+        description.textContent =
+            `Select a new member for "${task.title}".`;
+
+        const select = document.createElement("select");
+
+        const defaultOption = document.createElement("option");
+        defaultOption.value = "";
+        defaultOption.textContent = "Choose a project member";
+
+        select.appendChild(defaultOption);
+
+        members.forEach(member => {
+            const user = member.user;
+            const memberId = getId(user);
+
+            if (!memberId) return;
+
+            const option = document.createElement("option");
+            option.value = memberId;
+
+            option.textContent =
+                user?.name ||
+                user?.email ||
+                "Project member";
+
+            select.appendChild(option);
+        });
+
+        const buttonArea = document.createElement("div");
+        buttonArea.className = "reassign-modal-actions";
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.textContent = "Cancel";
+
+        const confirmButton = document.createElement("button");
+        confirmButton.type = "button";
+        confirmButton.textContent = "Confirm Reassign";
+
+        buttonArea.append(cancelButton, confirmButton);
+
+        modal.append(
+            heading,
+            description,
+            select,
+            buttonArea
+        );
+
+        overlay.appendChild(modal);
+        document.body.appendChild(overlay);
+
+        const selectedMemberId = await new Promise(resolve => {
+            let resolved = false;
+
+            function closeModal(value) {
+                if (resolved) return;
+
+                resolved = true;
+                overlay.remove();
+                resolve(value);
+            }
+
+            cancelButton.addEventListener("click", () => {
+                closeModal(null);
+            });
+
+            confirmButton.addEventListener("click", () => {
+                if (!select.value) {
+                    alert("Please select a project member.");
+                    return;
+                }
+
+                closeModal(select.value);
+            });
+
+            overlay.addEventListener("click", event => {
+                if (event.target === overlay) {
+                    closeModal(null);
+                }
+            });
+
+            document.addEventListener("keydown", function escapeHandler(event) {
+                if (event.key === "Escape" && !resolved) {
+                    document.removeEventListener(
+                        "keydown",
+                        escapeHandler
+                    );
+
+                    closeModal(null);
+                }
+            });
+        });
+
+        if (!selectedMemberId) return;
+
+        body.newMemberId = selectedMemberId;
+        body.reviewMessage =
+            "Reason rejected; task reassigned.";
+    }
+
+    if (action === "reject") {
+        body.reviewMessage = "Deadline reason rejected.";
+    }
+
+    try {
+        const result = await apiRequest(
+            `/api/tasks/${task._id}/deadline-review`,
+            {
+                method: "PATCH",
+                body: JSON.stringify(body)
+            }
+        );
+
+        alert(result.message);
+
+        await loadTasks(selectedProject._id);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// NOTIFICATION TASK SCROLL AND HIGHLIGHT
+
+function highlightRequestedTask() {
+    if (!requestedTaskId) return;
+
+    const targetTask = Array.from(taskList.children).find(item => {
+        return String(item.dataset.taskId || "").trim() ===
+            String(requestedTaskId).trim();
+    });
+
+    if (!targetTask) return;
+
+    targetTask.classList.add("notification-target");
+
+    requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+            const currentTarget = Array.from(taskList.children).find(item => {
+                return String(item.dataset.taskId || "").trim() ===
+                    String(requestedTaskId).trim();
+            });
+
+            if (!currentTarget) return;
+
+            currentTarget.classList.add("notification-target");
+
+            const targetPosition =
+                currentTarget.getBoundingClientRect().top +
+                window.scrollY;
+
+            window.scrollTo({
+                top: Math.max(0, targetPosition - 80),
+                behavior: "smooth"
+            });
+
+            requestedTaskScrolled = true;
+        });
+    });
+}
+
+
+// RELEASE OLD PREVIEW URLS
+
+function clearAttachmentPreviewUrls() {
+    attachmentPreviewUrls.forEach(url => {
+        URL.revokeObjectURL(url);
+    });
+
+    attachmentPreviewUrls.clear();
+}
+
+
+// CHECK WHETHER FILE CAN BE PREVIEWED
+
+function getAttachmentPreviewType(file) {
+    const mimeType = (file.mimeType || "").toLowerCase();
+    const fileName = (file.originalName || "").toLowerCase();
+
+    if (
+        mimeType.startsWith("image/") ||
+        /\.(png|jpe?g|gif|webp)$/i.test(fileName)
+    ) {
+        return "image";
+    }
+
+    if (
+        mimeType === "application/pdf" ||
+        fileName.endsWith(".pdf")
+    ) {
+        return "pdf";
+    }
+
+    return null;
+}
+
+
+// PREVIEW IMAGE OR PDF
+
+async function previewTaskAttachment(
+    taskId,
+    attachmentId,
+    file,
+    previewArea,
+    previewButton
+) {
+    if (previewArea.dataset.visible === "true") {
+        previewArea.innerHTML = "";
+        previewArea.dataset.visible = "false";
+        previewButton.textContent = "Preview";
+        return;
+    }
+
+    previewButton.disabled = true;
+    previewButton.textContent = "Loading...";
+
+    previewArea.innerHTML = "";
+
+    const loadingMessage = document.createElement("p");
+    loadingMessage.className = "preview-message";
+    loadingMessage.textContent = "Loading preview...";
+
+    previewArea.appendChild(loadingMessage);
+
+    try {
+        const response = await fetch(
+            `/api/tasks/${taskId}/attachments/${attachmentId}/download`,
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!response.ok) {
+            let errorMessage = "Unable to load file preview.";
+
+            try {
+                const result = await response.json();
+                errorMessage = result.message || errorMessage;
+            } catch (error) {
+                // Keep default error message.
+            }
+
+            throw new Error(errorMessage);
+        }
+
+        const blob = await response.blob();
+        const previewUrl = URL.createObjectURL(blob);
+
+        attachmentPreviewUrls.add(previewUrl);
+
+        previewArea.innerHTML = "";
+
+        const previewType = getAttachmentPreviewType(file);
+
+        if (previewType === "image") {
+            const image = document.createElement("img");
+
+            image.src = previewUrl;
+            image.alt = file.originalName || "Task attachment preview";
+
+            previewArea.appendChild(image);
+        } else if (previewType === "pdf") {
+            const pdfFrame = document.createElement("iframe");
+
+            pdfFrame.src = previewUrl;
+            pdfFrame.title = file.originalName || "PDF preview";
+
+            previewArea.appendChild(pdfFrame);
+        }
+
+        previewArea.dataset.visible = "true";
+        previewButton.textContent = "Hide Preview";
+    } catch (error) {
+        previewArea.innerHTML = "";
+
+        const errorMessage = document.createElement("p");
+
+        errorMessage.className = "preview-message";
+        errorMessage.textContent = error.message;
+
+        previewArea.appendChild(errorMessage);
+
+        previewButton.textContent = "Preview";
+    } finally {
+        previewButton.disabled = false;
+    }
+}
+
+
+// REMOVE TASK ATTACHMENT
+
+async function removeTaskAttachment(taskId, attachmentId) {
+    const confirmed = confirm("Do you want to remove file?");
+
+    if (!confirmed) return;
+
+    try {
+        const result = await apiRequest(
+            `/api/tasks/${taskId}/attachments/${attachmentId}`,
+            {
+                method: "DELETE"
+            }
+        );
+
+        alert(result.message || "File removed successfully.");
+
+        await loadTasks(selectedProject._id);
+    } catch (error) {
+        alert(error.message || "Unable to remove file.");
+    }
+}
+
+
+// DISPLAY TASKS
+
+function renderTasks() {
+    clearAttachmentPreviewUrls();
+
+    taskList.innerHTML = "";
+
+    const commentLoadPromises = [];
+
+    const searchValue =
+        taskSearch.value.trim().toLowerCase();
+
+    const selectedStatus = statusFilter.value;
+
+    const filteredTasks = allTasks.filter(task => {
+        const assigneeName =
+            task.assignedTo?.name ||
+            task.assignedTo?.email ||
+            "";
+
+        const matchesSearch =
+            (task.title || "").toLowerCase().includes(searchValue) ||
+            assigneeName.toLowerCase().includes(searchValue);
+
+        const matchesStatus =
+            selectedStatus === "All" ||
+            task.status === selectedStatus;
+
+        return matchesSearch && matchesStatus;
+    }).sort((a, b) => {
+        const aMine = isAssignedToMe(a);
+        const bMine = isAssignedToMe(b);
+
+        if (aMine && !bMine) return -1;
+        if (!aMine && bMine) return 1;
+
+        return new Date(b.createdAt || 0) -
+            new Date(a.createdAt || 0);
+    });
+
+    document.getElementById("taskCount").textContent =
+        `Showing ${filteredTasks.length} of ${allTasks.length} tasks`;
+
+    if (!filteredTasks.length) {
+        taskList.textContent =
+            "No tasks match your search or filter.";
+        return;
+    }
+
+    filteredTasks.forEach(task => {
+        const item = document.createElement("article");
+
+        item.dataset.taskId = String(task._id);
+
+        const isMyTask = isAssignedToMe(task);
+
+        item.className =
+            "task-item" + (isMyTask ? " my-task" : "");
+
+        if (isMyTask) {
+            const mine = document.createElement("span");
+
+            mine.className = "my-task-label";
+            mine.textContent = "YOUR TASK";
+
+            item.appendChild(mine);
+        }
+
+        const title = document.createElement("h3");
+        title.textContent = task.title || "Untitled task";
+
+        const description = document.createElement("p");
+        description.textContent =
+            task.description || "No description provided.";
+
+        const assignee = document.createElement("p");
+        assignee.textContent =
+            "Assigned to: " +
+            (task.assignedTo?.name ||
+             task.assignedTo?.email ||
+             "Unknown member");
+
+        const priority = document.createElement("p");
+        priority.textContent =
+            "Priority: " + (task.priority || "Medium");
+
+        const deadline = document.createElement("p");
+        deadline.textContent = task.dueDate
+            ? "Deadline: " +
+                new Date(task.dueDate).toLocaleDateString()
+            : "No deadline";
+
+        item.append(
+            title,
+            description,
+            assignee,
+            priority,
+            deadline
+        );
+
+        const statusLabel = document.createElement("p");
+        statusLabel.textContent = "Task status:";
+
+        item.appendChild(statusLabel);
+
+        if (isMyTask) {
+            const statusSelect = document.createElement("select");
+
+            statusSelect.className = "task-status-select";
+
+            ["To Do", "In Progress", "Completed"].forEach(status => {
+                const option = document.createElement("option");
+
+                option.value = status;
+                option.textContent = status;
+
+                statusSelect.appendChild(option);
+            });
+
+            if (task.status === "Overdue") {
+                const overdueOption =
+                    document.createElement("option");
+
+                overdueOption.value = "Overdue";
+                overdueOption.textContent = "Overdue";
+                overdueOption.disabled = true;
+
+                statusSelect.appendChild(overdueOption);
+            }
+
+            statusSelect.value = task.status || "To Do";
+
+            statusSelect.addEventListener("change", async () => {
+                const newStatus = statusSelect.value;
+
+                statusSelect.disabled = true;
+
+                try {
+                    const result = await apiRequest(
+                        `/api/tasks/${task._id}/status`,
+                        {
+                            method: "PATCH",
+                            body: JSON.stringify({
+                                status: newStatus
+                            })
+                        }
+                    );
+
+                    task.status =
+                        result.task?.status || newStatus;
+
+                    await loadTasks(selectedProject._id);
+                } catch (error) {
+                    alert(error.message);
+
+                    statusSelect.value =
+                        task.status || "To Do";
+
+                    statusSelect.disabled = false;
+                }
+            });
+
+            item.appendChild(statusSelect);
+        } else {
+            const status = document.createElement("span");
+
+            status.className =
+                "task-status " + getStatusClass(task.status);
+
+            status.textContent = task.status || "To Do";
+
+            item.appendChild(status);
+        }
+
+        const actions = document.createElement("div");
+        actions.className = "task-actions";
+
+        const canEdit =
+            selectedRole === "Owner" ||
+            (
+                selectedRole === "Manager" &&
+                selectedProject?.allowManagerToEditTasks === true
+            );
+
+        if (canEdit) {
+            const editButton = document.createElement("button");
+
+            editButton.type = "button";
+            editButton.textContent = "Edit Task";
+
+            editButton.addEventListener(
+                "click",
+                () => editTask(task)
+            );
+
+            actions.appendChild(editButton);
+        }
+
+        if (isMyTask && task.status === "Overdue") {
+            const reasonButton = document.createElement("button");
+
+            reasonButton.type = "button";
+            reasonButton.textContent = "Submit Deadline Reason";
+
+            reasonButton.addEventListener(
+                "click",
+                () => submitDeadlineReason(task)
+            );
+
+            actions.appendChild(reasonButton);
+        }
+
+        const pendingReason = (task.deadlineReasons || [])
+            .slice()
+            .reverse()
+            .find(reason =>
+                reason.reviewStatus === "Pending"
+            );
+
+        const canExtend =
+            selectedRole === "Owner" ||
+            (
+                selectedRole === "Manager" &&
+                selectedProject?.allowManagerToExtendDeadlines === true
+            );
+
+        const canReassign =
+            selectedRole === "Owner" ||
+            (
+                selectedRole === "Manager" &&
+                selectedProject?.allowManagerToReassignTasks === true
+            );
+
+        if (pendingReason && (canExtend || canReassign)) {
+            const reasonText = document.createElement("p");
+
+            reasonText.textContent =
+                "Pending deadline reason: " + pendingReason.reason;
+
+            actions.appendChild(reasonText);
+
+            if (canExtend) {
+                const extendButton = document.createElement("button");
+
+                extendButton.type = "button";
+                extendButton.textContent =
+                    "Approve & Extend Deadline";
+
+                extendButton.addEventListener(
+                    "click",
+                    () => reviewDeadlineReason(task, "extend")
+                );
+
+                actions.appendChild(extendButton);
+            }
+
+            if (canReassign) {
+                const reassignButton = document.createElement("button");
+
+                reassignButton.type = "button";
+                reassignButton.textContent =
+                    "Reject & Reassign";
+
+                reassignButton.addEventListener(
+                    "click",
+                    () => reviewDeadlineReason(task, "reassign")
+                );
+
+                actions.appendChild(reassignButton);
+            }
+        }
+
+        // COMMENTS
+
+        const commentsContainer = document.createElement("div");
+
+        commentsContainer.className = "task-comments";
+
+        actions.appendChild(commentsContainer);
+
+        commentLoadPromises.push(
+            loadTaskComments(task._id, commentsContainer)
+        );
+
+        // TASK ATTACHMENTS
+
+        const attachmentArea = document.createElement("div");
+
+        attachmentArea.className = "task-attachments";
+
+        const attachmentHeading = document.createElement("h4");
+
+        attachmentHeading.textContent = "Files";
+
+        attachmentArea.appendChild(attachmentHeading);
+
+        (task.attachments || []).forEach(file => {
+            const fileRow = document.createElement("div");
+
+            fileRow.className = "attachment-row";
+
+            const fileName = document.createElement("span");
+
+            fileName.textContent = file.originalName;
+
+            // PREVIEW BUTTON
+
+            const previewType = getAttachmentPreviewType(file);
+
+            let previewArea = null;
+
+            if (previewType) {
+                const previewButton = document.createElement("button");
+
+                previewButton.type = "button";
+                previewButton.textContent = "Preview";
+                previewButton.className = "preview-button";
+
+                previewArea = document.createElement("div");
+
+                previewArea.className = "attachment-preview";
+                previewArea.dataset.visible = "false";
+
+                previewButton.addEventListener("click", () => {
+                    previewTaskAttachment(
+                        task._id,
+                        file._id,
+                        file,
+                        previewArea,
+                        previewButton
+                    );
+                });
+
+                fileRow.appendChild(previewButton);
+            }
+
+            // DOWNLOAD BUTTON
+
+            const downloadButton = document.createElement("button");
+
+            downloadButton.type = "button";
+            downloadButton.textContent = "Download";
+
+            downloadButton.addEventListener("click", () => {
+                downloadTaskAttachment(
+                    task._id,
+                    file._id,
+                    file.originalName
+                );
+            });
+
+            fileRow.append(fileName, downloadButton);
+
+            // REMOVE BUTTON
+
+            if (canRemoveAttachment(file)) {
+                const removeButton = document.createElement("button");
+
+                removeButton.type = "button";
+                removeButton.textContent = "Remove";
+                removeButton.className = "remove-attachment-button";
+
+                removeButton.addEventListener("click", () => {
+                    removeTaskAttachment(
+                        task._id,
+                        file._id
+                    );
+                });
+
+                fileRow.appendChild(removeButton);
+            }
+
+            attachmentArea.appendChild(fileRow);
+
+            if (previewArea) {
+                attachmentArea.appendChild(previewArea);
+            }
+        });
+
+        // UPLOAD OPTION - ASSIGNED MEMBER ONLY
+
+        if (isMyTask) {
+            const uploadLabel = document.createElement("label");
+
+            uploadLabel.textContent = "Add file (max 10 MB): ";
+
+            const fileInput = document.createElement("input");
+
+            fileInput.type = "file";
+
+            fileInput.accept =
+                "image/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip";
+
+            fileInput.addEventListener("change", () => {
+                if (fileInput.files?.[0]) {
+                    uploadTaskAttachment(
+                        task._id,
+                        fileInput.files[0]
+                    );
+                }
+            });
+
+            uploadLabel.appendChild(fileInput);
+
+            attachmentArea.appendChild(uploadLabel);
+        }
+
+        item.append(actions, attachmentArea);
+
+        taskList.appendChild(item);
+    });
+
+    // SCROLL TO THE NOTIFICATION TASK AFTER RENDERING
+
+    if (requestedTaskId) {
+        highlightRequestedTask();
+
+        // Wait until comments have loaded, then position the task again.
+        if (!requestedTaskFinalScrollDone) {
+            Promise.allSettled(commentLoadPromises).then(() => {
+                requestedTaskFinalScrollDone = true;
+                highlightRequestedTask();
+            });
+        }
+    }
+}
+
+
+// UPLOAD TASK ATTACHMENT
+
+async function uploadTaskAttachment(taskId, file) {
+    const formData = new FormData();
+
+    formData.append("file", file);
+
+    try {
+        const response = await fetch(
+            `/api/tasks/${taskId}/attachments`,
+            {
+                method: "POST",
+                headers: {
+                    "Authorization": "Bearer " + token
+                },
+                body: formData
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || "Upload failed.");
+        }
+
+        alert(result.message || "File uploaded.");
+
+        await loadTasks(selectedProject._id);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// DOWNLOAD TASK ATTACHMENT
+
+async function downloadTaskAttachment(
+    taskId,
+    attachmentId,
+    fileName
+) {
+    try {
+        const response = await fetch(
+            `/api/tasks/${taskId}/attachments/${attachmentId}/download`,
+            {
+                headers: {
+                    "Authorization": "Bearer " + token
+                }
+            }
+        );
+
+        if (!response.ok) {
+            const result = await response.json();
+
+            throw new Error(
+                result.message || "Download failed."
+            );
+        }
+
+        const blob = await response.blob();
+
+        const url = URL.createObjectURL(blob);
+
+        const link = document.createElement("a");
+
+        link.href = url;
+        link.download = fileName || "attachment";
+
+        document.body.appendChild(link);
+
+        link.click();
+
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+
+// LOAD ALL PROJECT TASKS
+
+async function loadTasks(projectId) {
+    if (isLoadingTasks) {
+        refreshPending = true;
+        return;
+    }
+
+    isLoadingTasks = true;
+
+    taskList.textContent = "Loading tasks...";
+
+    try {
+        const result = await apiRequest(
+            "/api/tasks/project/" + projectId
+        );
+
+        allTasks = result.tasks || [];
+
+        renderTasks();
+    } catch (error) {
+        taskList.textContent = error.message;
+    } finally {
+        isLoadingTasks = false;
+
+        if (refreshPending) {
+            refreshPending = false;
+
+            if (selectedProject) {
+                loadTasks(selectedProject._id);
+            }
+        }
+    }
+}
+
+
+// SEARCH AND FILTER
+
+taskSearch.addEventListener("input", renderTasks);
+
+statusFilter.addEventListener("change", renderTasks);
+
+
+// CREATE TASK
+
+document.getElementById("taskForm").addEventListener(
+    "submit",
+    async function(event) {
+        event.preventDefault();
+
+        if (!selectedProject) {
+            alert("Please select a project.");
+            return;
+        }
+
+        const formMessage =
+            document.getElementById("formMessage");
+
+        const taskData = {
+            projectId: selectedProject._id,
+
+            title:
+                document.getElementById("taskTitle").value.trim(),
+
+            description:
+                document.getElementById("taskDescription").value.trim(),
+
+            assignedTo: assignedTo.value,
+
+            dueDate:
+                document.getElementById("dueDate").value || null,
+
+            priority:
+                document.getElementById("priority").value
+        };
+
+        try {
+            const result = await apiRequest(
+                "/api/tasks/create",
+                {
+                    method: "POST",
+                    body: JSON.stringify(taskData)
+                }
+            );
+
+            formMessage.textContent =
+                result.message || "Task created successfully!";
+
+            this.reset();
+
+            await loadTasks(selectedProject._id);
+        } catch (error) {
+            formMessage.textContent = error.message;
+        }
+    }
+);
+
+
+// REAL-TIME REFRESH
+
+function scheduleTaskRefresh(payload) {
+    if (
+        payload?.projectId &&
+        selectedProject &&
+        String(payload.projectId) !== String(selectedProject._id)
+    ) {
+        return;
+    }
+
+    clearTimeout(refreshTimer);
+
+    refreshTimer = setTimeout(async () => {
+        if (!selectedProject) return;
+
+        await loadProjects();
+
+        if (selectedProject) {
+            await loadTasks(selectedProject._id);
+        }
+    }, 400);
+}
+
+
+// CENTRAL SOCKET EVENT LISTENERS
+
+window.addEventListener("fixtogether:connected", () => {
+    loadProjects();
+
+    if (selectedProject) {
+        loadTasks(selectedProject._id);
+    }
+});
+
+window.addEventListener("fixtogether:task-updated", event => {
+    scheduleTaskRefresh(event.detail);
+});
+
+window.addEventListener("fixtogether:task-created", event => {
+    scheduleTaskRefresh(event.detail);
+});
+
+window.addEventListener("fixtogether:task-deleted", event => {
+    scheduleTaskRefresh(event.detail);
+});
+
+window.addEventListener("fixtogether:comment-new", event => {
+    scheduleTaskRefresh(event.detail);
+});
+
+window.addEventListener("fixtogether:deadline-updated", event => {
+    scheduleTaskRefresh(event.detail);
+});
+
+window.addEventListener("fixtogether:project-updated", () => {
+    scheduleTaskRefresh();
+});
+
+window.addEventListener("fixtogether:project-removed", () => {
+    scheduleTaskRefresh();
+});
+
+window.addEventListener("fixtogether:activity-new", event => {
+    scheduleTaskRefresh(event.detail);
+});
+
+
+// INITIAL LOAD
+
+createTaskCard.style.display = "none";
+
+loadProjects();
+
+</script>
+
+</body>
+</html>
