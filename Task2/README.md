@@ -1,8 +1,8 @@
-\# 🚀 SkillLoop – Student Community Platform
+🚀 SkillLoop – Student Community Platform
 
 
 
-\### Learn Together. Grow Together.
+Learn Together. Grow Together.
 
 
 
@@ -10,97 +10,377 @@ SkillLoop is a Django-based student community platform designed to help students
 
 
 
-\## ✨ Key Features
+It provides a platform for students to explore posts, interact with others, share content, communicate through messages, and stay updated with community activities.
 
 
 
-\- 🔐 \*\*User Authentication\*\* – Student registration, login, and logout.
-
-\- 👤 \*\*Student Profiles\*\* – Create and manage personal profiles.
-
-\- 📝 \*\*Posts\*\* – Share ideas, updates, and knowledge with the community.
-
-\- ❤️ \*\*Likes \& Comments\*\* – Interact with posts and share feedback.
-
-\- 🤝 \*\*Follow \& Network\*\* – Connect with other students.
-
-\- 💬 \*\*Real-Time Chat\*\* – Communicate with other users.
-
-\- 🔔 \*\*Notifications\*\* – Stay updated on community activities.
-
-\- 📌 \*\*Saved Posts\*\* – Save posts for later.
-
-\- 🔍 \*\*Explore\*\* – Discover posts and connect with students.
-
-\- 🛡️ \*\*Privacy \& Safety\*\* – Block users and report posts.
-
-\## 🧭 How SkillLoop Works
+────────────────────────
 
 
 
-1.Register / Login:\*\* Students create an account or log in to access the platform.
-
-2.Home Dashboard:\*\* After login, students can view community posts and updates.
-
-3.Explore \& Connect:\*\* Discover other students, visit profiles, and follow them.
-
-4.Share \& Interact:\*\* Create posts, like content, and comment on posts.
-
-5.Chat \& Communicate:\*\* Send messages and connect with other students.
-
-6.Stay Updated:\*\* View notifications and access saved posts whenever needed.
+✨ KEY FEATURES
 
 
 
-\## 🛠️ Technology Stack
+🔐 User Authentication
 
 
 
-| Technology | Purpose |
+\- Student registration and login.
 
-|---|---|
+\- Secure user authentication.
 
-| Python | Backend programming |
+\- User profile management.
 
-| Django | Web framework |
-
-| HTML \& CSS | Frontend design |
-
-| JavaScript | Interactive functionality |
-
-| PostgreSQL | Database |
-
-| Cloudinary | Media storage |
-
-| Render | Deployment |
+\- Student profile information.
 
 
 
-\## 🌐 Project Links
+🏠 Home Dashboard
 
 
 
-\- \*\*Live Website:\*\* \[SkillLoop](https://skillloop-1v1n.onrender.com)
+\- View community posts and updates.
 
-\- \*\*GitHub Repository:\*\* \[Kodamsiri16/SkillLoop](https://github.com/Kodamsiri16/SkillLoop)
+\- Share posts with other students.
 
+\- Interact with community members.
 
-
-\---
-
-
-
-\## 🎓 Internship
+\- Stay connected with the student community.
 
 
 
-Developed as \*\*Task 2\*\* of the CodeAlpha Internship Program.
+🔍 Explore and Connect
 
 
 
-\---
+\- Discover posts shared by students.
+
+\- Explore other student profiles.
+
+\- Follow other users.
+
+\- Build meaningful connections.
 
 
 
-\*SkillLoop – Learn Together. Grow Together.\*
+❤️ Likes and Comments
+
+
+
+\- Like community posts.
+
+\- Comment on posts.
+
+\- Interact with other students.
+
+\- Share feedback and opinions.
+
+
+
+💬 Messaging and Chat
+
+
+
+\- Send and receive messages.
+
+\- Communicate with other students.
+
+\- Typing status functionality.
+
+\- Stay connected through private conversations.
+
+
+
+🔖 Saved Posts
+
+
+
+\- Save interesting posts.
+
+\- Access saved posts whenever needed.
+
+\- Keep useful content organized.
+
+
+
+🔔 Notifications
+
+
+
+\- Receive notifications about community activities.
+
+\- Stay updated with interactions.
+
+\- View notification updates.
+
+
+
+🛡️ Privacy and Safety
+
+
+
+\- Block users.
+
+\- Report inappropriate posts.
+
+\- Manage personal interactions.
+
+\- Support a safer student community.
+
+
+
+────────────────────────
+
+
+
+🛠️ TECHNOLOGIES USED
+
+
+
+\- Python – Backend programming language.
+
+\- Django – Web framework.
+
+\- HTML – Frontend structure.
+
+\- CSS – Styling and responsive design.
+
+\- JavaScript – Interactive functionality.
+
+\- PostgreSQL – Database management.
+
+\- Cloudinary – Media and image storage.
+
+\- Render – Deployment platform.
+
+
+
+────────────────────────
+
+
+
+🖥️ PROJECT SCREENSHOTS
+
+
+
+🏠 Home Page
+
+
+
+!\[Home Page](screenshots/Home%20Page.png)
+
+
+
+🔍 Explore Page
+
+
+
+!\[Explore Page](screenshots/Explore%20Page.png)
+
+
+
+💬 Message Page
+
+
+
+!\[Message Page](screenshots/Message%20Page.png)
+
+
+
+👤 My Profile
+
+
+
+!\[My Profile](screenshots/My%20Profile%20Page.png)
+
+
+
+🔔 Notifications
+
+
+
+!\[Notifications](screenshots/Notification%20Page.png)
+
+
+
+────────────────────────
+
+
+
+⚙️ INSTALLATION AND SETUP
+
+
+
+📌 Prerequisites
+
+
+
+\- Python
+
+\- pip
+
+\- PostgreSQL
+
+\- Cloudinary account
+
+
+
+1️⃣ Clone the Repository
+
+
+
+```bash
+
+git clone https://github.com/Kodamsiri16/codealpha\_tasks.git
+
+```
+
+
+
+2️⃣ Navigate to Task2
+
+
+
+```bash
+
+cd codealpha\_tasks/Task2
+
+```
+
+
+
+3️⃣ Create a Virtual Environment
+
+
+
+```bash
+
+python -m venv venv
+
+```
+
+
+
+4️⃣ Activate the Virtual Environment
+
+
+
+Windows PowerShell:
+
+
+
+```powershell
+
+.\\venv\\Scripts\\Activate.ps1
+
+```
+
+
+
+5️⃣ Install Dependencies
+
+
+
+```bash
+
+pip install -r requirements.txt
+
+```
+
+
+
+6️⃣ Configure Database and Environment Settings
+
+
+
+Configure the PostgreSQL database and Cloudinary credentials in the Django project settings or environment configuration as required.
+
+
+
+7️⃣ Apply Database Migrations
+
+
+
+```bash
+
+python manage.py migrate
+
+```
+
+
+
+8️⃣ Start the Development Server
+
+
+
+```bash
+
+python manage.py runserver
+
+```
+
+
+
+Open your browser and visit:
+
+
+
+```text
+
+http://127.0.0.1:8000/
+
+```
+
+
+
+────────────────────────
+
+
+
+☁️ DEPLOYMENT
+
+
+
+SkillLoop is deployed using Render.
+
+
+
+Database: PostgreSQL
+
+
+
+Media Storage: Cloudinary
+
+
+
+🌐 LIVE WEBSITE
+
+
+
+https://skillloop-1v1n.onrender.com
+
+
+
+────────────────────────
+
+
+
+🎓 INTERNSHIP PROJECT
+
+
+
+CodeAlpha Internship – Task 2
+
+
+
+Project Name: SkillLoop – Student Community Platform
+
+
+
+Learn Together. Grow Together.
+
+
+
+🚀 Connecting students through knowledge, collaboration, and community!
 
