@@ -192,11 +192,11 @@ http://localhost:5000
 
 ☁️ DEPLOYMENT
 
-- Hosted using Render.
-- MongoDB Atlas is used for cloud database storage.
-- Profile photos and task attachments are stored in MongoDB Atlas.
-- Protected task attachment downloads are available to project members.
+🌐 LIVE DEMO
 
+https://fixxtogether.onrender.com
+
+🚀 Explore the live FixTogether application and its project management features.
 ────────────────────────
 
 🎓 INTERNSHIP PROJECT
